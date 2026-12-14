@@ -4315,24 +4315,26 @@ connect();
 /* ---------- swarm leaderboard: type your name, shared with everyone who can open the page ---------- */
 (function(){'use strict';try{
 const KB=window.KB;if(!KB)return;const $=KB.$;
-let db=null,dbState='none',rows=null,saved=false,last=null;const BOARD_URL=window.FX_BOARD_URL||'';
+let db=null,dbState='none',rows=null,saved=false,last=null;const BOARD_URL=window.FX_BOARD_URL||'https://script.google.com/macros/s/AKfycbxpcNVhvL6jOYoa8Z9YdorbTDS4xExO5sFrkORKrbag08n7qv_JU24DgYqaumQJKPuMhA/exec';let webBad=false;
 function connect(){if(dbState!=='none')return;if(!(window.claude&&claude.use)){dbState='off';return}dbState='wait';
  try{claude.use('db').then(d=>{db=d;dbState=d?'on':'off';load()}).catch(()=>{dbState='off';load()})}catch(e){dbState='off'}}
 const local=()=>{try{return JSON.parse(localStorage.getItem('cm-swarm-board')||'[]')}catch(e){return []}};
 const clean=r=>r&&typeof r==='object'?{name:String(r.name||'').slice(0,16)||'No name',round:Math.max(0,Math.min(9999,+r.round||0)),kos:Math.max(0,+r.kos||0),score:Math.max(0,+r.score||0),as:String(r.as||'').slice(0,20),t:+r.t||0}:null;
 const order=a=>a.filter(Boolean).sort((x,y)=>y.round-x.round||y.kos-x.kos||y.score-x.score).slice(0,10);
 function load(){const done=a=>{rows=order(a);draw()};
- if(BOARD_URL&&!db){let fin=false;const tm=setTimeout(()=>{if(!fin){fin=true;done(local().map(clean))}},10000);fetch(BOARD_URL).then(r=>r.json()).then(a=>{if(fin)return;fin=true;clearTimeout(tm);done((Array.isArray(a)?a:[]).map(clean))}).catch(()=>{if(fin)return;fin=true;clearTimeout(tm);done(local().map(clean))});return}
+ const viaDb=()=>{
  if(db){let fin=false;const tm=setTimeout(()=>{if(!fin){fin=true;done(local().map(clean))}},10000);
   db.collection('scores').orderBy('round','desc').limit(200).get().then(s=>{if(fin)return;fin=true;clearTimeout(tm);done(s.docs.map(d=>clean(d.data())))}).catch(()=>{if(fin)return;fin=true;clearTimeout(tm);done(local().map(clean))})}
- else done(local().map(clean))}
+ else done(local().map(clean))};
+ if(BOARD_URL&&!webBad){let fin=false;const fail=()=>{if(fin)return;fin=true;clearTimeout(tm);webBad=true;viaDb()};const tm=setTimeout(fail,10000);fetch(BOARD_URL).then(r=>r.json()).then(a=>{if(fin)return;fin=true;clearTimeout(tm);done((Array.isArray(a)?a:[]).map(clean))}).catch(fail);return}
+ viaDb()}
 function draw(){const box=document.getElementById('fx-board');if(!box)return;const list=box.querySelector('.fxb-list');if(!list)return;list.textContent='';
  if(!rows){list.textContent='Loading…';return}if(!rows.length){list.textContent='No scores yet. Be the first.';return}
  rows.forEach((r,i)=>{const d=document.createElement('div');d.className='fxb-row'+(last&&r.t===last.t&&r.name===last.name?' me':'');
   for(const [c,t] of [['n',String(i+1)],['name',r.name],['r','Round '+r.round],['k',r.kos+' seen off']]){const s=document.createElement('span');s.className=c;s.textContent=t;d.appendChild(s)}list.appendChild(d)})}
 function block(entry){const d=document.createElement('div');d.id='fx-board';
  d.innerHTML=(entry?'<div class="fxb-save"><label for="fxb-name">Your name for the board</label><div class="fxb-in"><input id="fxb-name" maxlength="16" autocomplete="off" placeholder="Type your name"><button type="button" class="btn" id="fxb-go">Save score</button></div><p class="fxb-msg" id="fxb-msg"></p></div>':'')
-  +'<h3>Swarm leaderboard</h3><div class="fxb-list"></div>'+(dbState==='on'||BOARD_URL?'':'<p class="fxb-msg">Scores here are kept on this device only.</p>');
+  +'<h3>Swarm leaderboard</h3><div class="fxb-list"></div>'+(dbState==='on'||(BOARD_URL&&!webBad)?'':'<p class="fxb-msg">Scores here are kept on this device only.</p>');
  if(entry){const inp=d.querySelector('#fxb-name');try{inp.value=localStorage.getItem('cm-board-name')||''}catch(e){}
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')save(entry)});inp.addEventListener('keyup',e=>e.stopPropagation());
   d.querySelector('#fxb-go').addEventListener('click',()=>save(entry))}
@@ -4342,9 +4344,11 @@ function save(entry){if(saved)return;const inp=document.getElementById('fxb-name
  saved=true;btn.disabled=true;inp.disabled=true;try{localStorage.setItem('cm-board-name',name)}catch(e){}
  const row=Object.assign({},entry,{name,t:Date.now()});last=row;
  const keepLocal=()=>{try{const a=local();a.push(row);localStorage.setItem('cm-swarm-board',JSON.stringify(order(a.map(clean)).slice(0,50)))}catch(e){}};
+ const viaDb=()=>{
  if(db){msg.textContent='Saving…';db.collection('scores').add(row).then(()=>{msg.textContent='Saved to the shared board.';load()}).catch(()=>{keepLocal();msg.textContent='Could not save to the shared board, so it is kept on this device. You need Contributor access to the page to post scores.';rows=order((rows||[]).concat([clean(row)]));draw()})}
- else if(BOARD_URL){msg.textContent='Saving…';fetch(BOARD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)}).then(r=>{if(!r.ok)throw 0;msg.textContent='Saved to the shared board.';setTimeout(load,800)}).catch(()=>{keepLocal();msg.textContent='Could not reach the shared board, so it is kept on this device.';rows=order((rows||[]).concat([clean(row)]));draw()})}
- else{keepLocal();msg.textContent='Saved on this device.';load()}}
+  else{keepLocal();msg.textContent=BOARD_URL?'Could not reach the shared board, so it is kept on this device.':'Saved on this device.';if(BOARD_URL){rows=order((rows||[]).concat([clean(row)]));draw()}else load()}};
+ if(BOARD_URL&&!webBad){msg.textContent='Saving…';fetch(BOARD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)}).then(r=>{if(!r.ok)throw 0;msg.textContent='Saved to the shared board.';setTimeout(load,900)}).catch(()=>{webBad=true;viaDb()})}
+ else viaDb()}
 KB.wrap('results',o=>function(win,stats){const r=o.apply(this,arguments);
  try{const G=KB.G,W=G&&G.swarm;if(W&&!G.mpGuest){saved=false;const S=KB.game&&KB.game.state();const entry={round:Math.max(1,W.round),kos:G.kos||0,score:(S&&S.final)||0,as:KB.nm(G.ctrl.s)};
   const host=$('mw').querySelector('.res')||$('mw');host.appendChild(block(entry));draw();connect();if(dbState!=='wait'&&dbState!=='none')load()}}catch(e){try{console.warn('fixes board',e)}catch(_){}}
