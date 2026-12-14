@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="14 Dec 20:17"</script>
+<script>window.KK_BUILD="14 Dec 20:44"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -4104,7 +4104,7 @@ KB.wrap('start',o=>function(){try{shop(false)}catch(e){}const r=o.apply(this,arg
 KB.on('frame',dt=>{if(dt>0)fps+=(Math.min(120,1/dt)-fps)*.05});
 KB.wrap('modeTick',o=>function(dt){const G=KB.G,W=G&&G.swarm;if(!W||G.over)return o.apply(this,arguments);
  if(G.shake>0)G.shake-=dt;G.breather=0;W.capT+=dt;
- if(W.capT>2){W.capT=0;const top=G.mpHost?55:capMax(),fl=Math.min(top,capFloor(Math.max(1,W.round)));if(fps>40)W.cap=Math.min(top,W.cap+8);else if(fps<16)W.cap=Math.max(fl,W.cap-6);if(W.cap<fl)W.cap=fl}
+ if(W.capT>2){W.capT=0;const top=G.mpHost?(small?36:55):capMax(),fl0=Math.min(top,capFloor(Math.max(1,W.round))),fl=fps<18?Math.max(small?20:28,Math.round(fl0*.6)):fl0;if(fps>40)W.cap=Math.min(top,W.cap+8);else if(fps<16)W.cap=Math.max(fl,W.cap-6);if(W.cap<fl)W.cap=fl}
  if(W.phase==='rest'){W.rest-=dt;if(W.rest<=0){W.round++;const n=W.round;G.wave=n;W.insta=n%5===4;W.left=W.insta?500:size(n);W.total=W.left;W.extra=n%5===0?3*(n/5):0;W.total+=W.extra;W.phase='fight';W.t=0;W.th=theme(n);W.boss=n%5===0;
    const S=GS(),it=lv('interest');if(S&&it&&n>1){const g=Math.min(400*it,Math.round(S.coins*.1*it));if(g>0){S.coins+=g;S.earned+=g;try{KB.txt('Tip jar +£'+g,G.ctrl.x,G.ctrl.z,'#e0ae2e',3,true)}catch(_){}}}
    KB.banner(W.insta?'Breakfast service: everyone at once!':W.boss?'Round '+n+': boss night':W.th?'Round '+n+': '+W.th[0]:'Round '+n,2.4)}return}
@@ -4172,7 +4172,7 @@ const up=e=>{if(e.pointerId===id)id=null};addEventListener('pointerup',up);addEv
 const KB=window.KB;if(!KB)return;const $=KB.$;
 const mp={room:null,me:null,role:null,host:null,gid:0,endedG:null,force:false,vis:false,peers:[],rem:{},pup:{},foe:{},fid:0,dmg:{},sendT:0,seq:0,lastN:-1,wait:0,panel:false,state:'none'};
 window.fixesMP=mp;
-const TYF=()=>Object.keys(KB.FOE),r1=v=>Math.round(v*10)/10,esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TYc=null,TYn=0;const TYF=()=>{const n=Object.keys(KB.FOE).length;if(!TYc||n!==TYn){TYc=Object.keys(KB.FOE);TYn=n}return TYc},r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const staffById=id=>KB.STAFF.find(s=>s.id===id);
 const kbOf=p=>{const k=p&&p.presence&&p.presence.kb;return k&&typeof k==='object'?k:null};
 const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
@@ -4193,19 +4193,19 @@ const P={peer:null,id:null,code:null,mine:null,conns:{},hostConn:null,all:{},msg
  host(){P.close();P.busy=true;P.msg='Setting up…';const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
   return P.load().then(()=>new Promise((ok,no)=>{const pr=new Peer('cmkb-'+code.toLowerCase(),window.__peerOpts||{});P.peer=pr;
    pr.on('open',id=>{P.id=id;P.code=code;P.busy=false;P.msg='';ok(code)});
-   pr.on('connection',c=>{c.on('open',()=>{P.conns[c.peer]={c,kb:null,t:Date.now()}});c.on('data',d=>{const e=P.conns[c.peer];if(e&&d&&typeof d==='object'&&'k' in d){e.kb=d.k;e.t=Date.now()}});c.on('close',()=>{delete P.conns[c.peer]})});
+   pr.on('connection',c=>{c.on('open',()=>{P.conns[c.peer]={c,kb:null,t:Date.now()}});c.on('data',d=>{const e=P.conns[c.peer];if(e&&d&&typeof d==='object'&&'k' in d){e.kb=d.k;e.t=Date.now();if(d.k)P.all[c.peer]=d.k;else delete P.all[c.peer];if(P.id)P.all[P.id]=P.mine;try{onPeersChange(P.snap())}catch(_){}}});c.on('close',()=>{delete P.conns[c.peer]})});
    pr.on('error',e=>{if(!P.id){P.busy=false;no(e)}})}))},
  join(code){P.close();P.busy=true;code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);const hid='cmkb-'+code.toLowerCase();
   return P.load().then(()=>new Promise((ok,no)=>{const pr=new Peer(window.__peerOpts||{});P.peer=pr;let done=false;const fail=e=>{if(!done){done=true;P.busy=false;no(e)}};setTimeout(()=>fail('timeout'),14000);
    pr.on('open',id=>{P.id=id;const c=pr.connect(hid,{serialization:'json'});P.hostConn=c;
-    c.on('data',d=>{if(d&&d.all&&typeof d.all==='object'){P.all=d.all;P.t=Date.now();if(!done&&P.all[hid]){done=true;P.busy=false;P.code=code;ok(hid)}}});
+    c.on('data',d=>{if(d&&d.all&&typeof d.all==='object'){P.all=d.all;P.t=Date.now();if(!done&&P.all[hid]){done=true;P.busy=false;P.code=code;ok(hid)}else if(done){try{onPeersChange(P.snap())}catch(_){}}}});
     c.on('close',()=>{P.all={};P.hostConn=null});c.on('error',fail)});
    pr.on('error',fail)}))}};
-function p2pOn(){mp.state='p2p';mp.room={presence(patch){if(patch&&'kb' in patch)P.mine=patch.kb;return Promise.resolve()}};
+function p2pOn(){mp.state='p2p';mp.room={presence(patch){if(patch&&'kb' in patch){P.mine=patch.kb;try{if(P.hostConn){if(P.hostConn.open)P.hostConn.send({k:P.mine})}else if(P.id){const all={};all[P.id]=P.mine;for(const id in P.conns){const e=P.conns[id];if(e.c.open)e.c.send({all})}}}catch(e){}}return Promise.resolve()}};
  setInterval(()=>{try{if(!P.peer||!P.id)return;const now=Date.now();
-  if(P.hostConn){if(P.hostConn.open)P.hostConn.send({k:P.mine});if(P.t&&now-P.t>6000)P.all={}}
-  else{const all={};all[P.id]=P.mine;for(const id in P.conns){const e=P.conns[id];if(now-e.t>6000||!e.c.open){try{e.c.close()}catch(_){}delete P.conns[id];continue}if(e.kb)all[id]=e.kb}P.all=all;for(const id in P.conns){const e=P.conns[id];if(e.c.open)e.c.send({all})}}
-  onPeersChange(P.snap())}catch(e){}},85)}
+  if(P.hostConn){if(P.hostConn.open&&now-(P.ks||0)>400){P.ks=now;P.hostConn.send({k:P.mine})}if(P.t&&now-P.t>6000)P.all={}}
+  else{const all={};all[P.id]=P.mine;for(const id in P.conns){const e=P.conns[id];if(now-e.t>6000||!e.c.open){try{e.c.close()}catch(_){}delete P.conns[id];continue}if(e.kb)all[id]=e.kb}P.all=all;if(now-(P.ks||0)>400){P.ks=now;const mine={};mine[P.id]=P.mine;for(const id in P.conns){const e=P.conns[id];if(e.c.open)e.c.send({all:mine})}}}
+  onPeersChange(P.snap())}catch(e){}},250)}
 function note(t){try{const m=$('mw');if(!m)return;let n=m.querySelector('#mp-note');if(!n){n=document.createElement('p');n.id='mp-note';n.className='ms';n.style.color='#e0ae2e';m.appendChild(n)}n.textContent=t}catch(e){}}
 const sig=()=>mp.state==='p2p'?'p2p':mp.state+'|'+hosts().map(p=>{const k=kbOf(p);return p.peer+k.st+k.m+k.id}).join(',');
 function panel(){mp.panel=true;mp.sig=sig();let h='<div class="mt" style="font-size:clamp(30px,5vw,48px)">Co-op</div>';
@@ -4254,8 +4254,8 @@ KB.wrap('hurt',o=>function(t,amt){
  return o.apply(this,arguments)});
 KB.wrap('mkFoe',o=>function(){const f=o.apply(this,arguments);try{if(f&&!mp.vis)f.mpId=++mp.fid}catch(_){}return f});
 KB.wrap('foeAI',o=>function(f,dt){if(!f.puppet)return o.apply(this,arguments);
- f.t+=dt;for(const k of['stun','slow','flash'])if(f[k]>0)f[k]-=dt;f.x+=f.kx*dt;f.z+=f.kz*dt;f.kx*=Math.exp(-7*dt);f.kz*=Math.exp(-7*dt);
- const dx=f.tx-f.x,dz=f.tz-f.z,d=Math.hypot(dx,dz),k=1-Math.exp(-9*dt);if(d>6){f.x=f.tx;f.z=f.tz}else{f.x+=dx*k;f.z+=dz*k}if(d>.08){f.fx=dx/d;f.fz=dz/d}});
+ f.t+=dt;for(const k of['stun','slow','flash'])if(f[k]>0)f[k]-=dt;f.kx*=Math.exp(-7*dt);f.kz*=Math.exp(-7*dt);
+ if(f.sx!=null){f.sx+=f.kx*dt;f.sz+=f.kz*dt}const dx=f.tx-f.x,dz=f.tz-f.z,d=Math.hypot(dx,dz);glide(f,dt);if(d>.08){f.fx=dx/d;f.fz=dz/d}});
 KB.wrap('modeTick',o=>function(dt){const G=KB.G;if(G&&G.mpGuest){if(G.shake>0)G.shake-=dt;G.breather=0;return}return o.apply(this,arguments)});
 KB.wrap('endGame',o=>function(win){const G=KB.G;if(G&&G.mpGuest&&!mp.force)return;return o.apply(this,arguments)});
 KB.wrap('hud',o=>function(){const r=o.apply(this,arguments);try{const G=KB.G,S=G&&G.mpGuest;if(S&&S.hud){$('objLabel').textContent=S.hud[0];$('objText').textContent=S.hud[1];$('objBar').style.width=S.hud[2]+'%'}}catch(e){}return r});
@@ -4267,26 +4267,30 @@ function replay(e,ml,th,sp,ta){const c=e.c;if(!c){e.c=[ml,th,sp];return}
  if(th>c[1]&&!e.down){const n=Math.min(6,th-c[1]);mp.vis=true;try{for(let i=0;i<n;i++){const a=ta+(n>1?(i-(n-1)/2)*.22:0);KB.fire(e,Math.cos(a),Math.sin(a),e.s.shot||'roll',0,'staff')}}catch(_){}mp.vis=false}
  if(sp>c[2]){try{KB.txt((KB.SP[e.s.sp]||['Special'])[0]+'!',e.x,e.z,'#e0ae2e',2.6,true);KB.ring(e.x,e.z,4,'#e0ae2e',0,'none',12)}catch(_){}}
  e.c=[ml,th,sp]}
-function movePuppets(dt){const G=KB.G;for(const e of G.staff){if(!e.puppet)continue;const dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz),k=1-Math.exp(-10*dt);
- if(d>7){e.x=e.tx;e.z=e.tz}else{e.x+=dx*k;e.z+=dz*k}if(d>.12&&!e.down)e.walk=(e.walk||0)+dt*2;e.fx=Math.cos(e.ta);e.fz=Math.sin(e.ta);if(e.yaw!=null)e.yaw=e.ta}}
+const RATE=()=>mp.state==='p2p'?.05:.085;
+function aim(e,x,z){const t=performance.now(),iv=Math.min(.3,Math.max(.03,(t-(e.nt||t-90))/1000));e.nt=t;e.iv=e.iv?e.iv*.6+iv*.4:iv;e.sx=e.x;e.sz=e.z;e.tx=x;e.tz=z;e.it=0}
+function glide(e,dt){const dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz);if(d>7||e.iv==null||e.sx==null){if(d>7||e.iv==null){e.x=e.tx;e.z=e.tz}else{const k=1-Math.exp(-10*dt);e.x+=dx*k;e.z+=dz*k}e.sx=e.x;e.sz=e.z;return d}
+ e.it+=dt;const a=Math.min(1.2,e.it/e.iv);e.x=e.sx+(e.tx-e.sx)*a;e.z=e.sz+(e.tz-e.sz)*a;return Math.hypot(e.tx-e.sx,e.tz-e.sz)}
+function movePuppets(dt){const G=KB.G;for(const e of G.staff){if(!e.puppet)continue;const d=glide(e,dt);
+ if(d>.06&&!e.down)e.walk=(e.walk||0)+dt*2;e.fx=Math.cos(e.ta);e.fz=Math.sin(e.ta);if(e.yaw!=null)e.yaw=e.ta}}
 /* --- the host: tell everyone what is going on, and listen to the joiners --- */
 function hostTick(dt){const G=KB.G,H=G.mpHost;
  for(const p of mp.peers){if(p.isMe&&p.sameTab)continue;const k=kbOf(p);if(!k||k.r!=='g'||k.h!==mp.me)continue;
   let R=mp.rem[p.peer];if(!R||R.e.s.id!==k.id||G.staff.indexOf(R.e)<0){if(R)dropPuppet(R.e);if(G.staff.filter(s=>s.puppet).length>=7)continue;R=mp.rem[p.peer]={e:addPuppet(p.peer,String(k.id),num(k.x,2),num(k.z,0)),d:{}}}
-  const e=R.e;R.seen=G.t;e.tx=num(k.x,e.tx);e.tz=num(k.z,e.tz);e.ta=num(k.a,e.ta);replay(e,num(k.ml,0),num(k.th,0),num(k.sp,0),num(k.ta,e.ta));
+  const e=R.e;R.seen=G.t;if(k!==R.k){R.k=k;aim(e,num(k.x,e.tx),num(k.z,e.tz))}e.ta=num(k.a,e.ta);replay(e,num(k.ml,0),num(k.th,0),num(k.sp,0),num(k.ta,e.ta));
   if(k.d&&typeof k.d==='object')for(const id in k.d){const tot=num(k.d[id],0),last=R.d[id]||0;if(tot>last){const f=G.foes.find(q=>q.mpId===+id&&!q.dead);if(f)KB.hurt(f,Math.min(400,tot-last),e)}R.d[id]=tot}}
  for(const key in mp.rem){if(!mp.peers.some(p=>p.peer===key&&kbOf(p)&&kbOf(p).r==='g'&&kbOf(p).h===mp.me)){dropPuppet(mp.rem[key].e);delete mp.rem[key]}}
  movePuppets(dt);
- mp.sendT-=dt;if(mp.sendT>0)return;mp.sendT=.085;
- const s=[];for(const e of G.staff)s.push([e.puppet?e.mpKey:'s:'+e.s.id,e.s.id,r1(e.x),r1(e.z),Math.round(Math.atan2(e.fz,e.fx)*100)/100,Math.max(0,Math.round(e.hp/e.max*100)),e.down>0?1:0,e.mpMl||0,e.mpTh||0,e.mpSp||0,Math.round((e.mpTa||0)*100)/100]);
- const f=[];for(const q of G.foes){if(q.dead||f.length>=5*60)continue;f.push(q.mpId,Math.max(0,TYF().indexOf(q.type)),Math.round(q.x*10),Math.round(q.z*10),Math.max(1,Math.round(q.hp/q.max*100)))}
+ mp.sendT-=dt;if(mp.sendT>0)return;mp.sendT=RATE();
+ const s=[];for(const e of G.staff)s.push([e.puppet?e.mpKey:'s:'+e.s.id,e.s.id,r2(e.x),r2(e.z),Math.round(Math.atan2(e.fz,e.fx)*100)/100,Math.max(0,Math.round(e.hp/e.max*100)),e.down>0?1:0,e.mpMl||0,e.mpTh||0,e.mpSp||0,Math.round((e.mpTa||0)*100)/100]);
+ const f=[];for(const q of G.foes){if(q.dead||f.length>=5*60)continue;f.push(q.mpId,Math.max(0,TYF().indexOf(q.type)),Math.round(q.x*50),Math.round(q.z*50),Math.max(1,Math.round(q.hp/q.max*100)))}
  send({r:'h',st:'play',id:G.ctrl.s.id,m:G.swarm?'swarm':'brawl',ph:G.swarm?G.swarm.phase:'',rd:G.swarm?G.swarm.round:0,lv:G.lvl||'',g:H.g,n:++mp.seq,o:G.over?(G.mpWin?1:2):0,s,f,hud:[$('objLabel').textContent.slice(0,40),$('objText').textContent.slice(0,40),parseFloat($('objBar').style.width)||0]})}
 KB.on('end',win=>{try{if(KB.G&&KB.G.mpHost){KB.G.mpWin=!!win;mp.sendT=0;hostTick(0)}}catch(e){}});
 /* --- a joiner: copy the host's world, report what I do --- */
 function guestTick(dt){const G=KB.G,S=G.mpGuest,C=G.ctrl;const hp=mp.peers.find(p=>p.peer===mp.host),k=kbOf(hp);
  movePuppets(dt);
- mp.sendT-=dt;if(mp.sendT<=0){mp.sendT=.085;const d={};let n=0;for(const id in mp.dmg){if(mp.foe[id]||n<20){d[id]=mp.dmg[id];n++}}
-  send({r:'g',h:mp.host,sh:S.shop?1:0,id:C.s.id,x:r1(C.x),z:r1(C.z),a:Math.round(Math.atan2(C.fz,C.fx)*100)/100,ml:C.mpMl||0,th:C.mpTh||0,sp:C.mpSp||0,ta:Math.round((C.mpTa||0)*100)/100,d})}
+ mp.sendT-=dt;if(mp.sendT<=0){mp.sendT=RATE();const d={};let n=0;for(const id in mp.dmg){if(mp.foe[id]||n<20){d[id]=mp.dmg[id];n++}}
+  send({r:'g',h:mp.host,sh:S.shop?1:0,id:C.s.id,x:r2(C.x),z:r2(C.z),a:Math.round(Math.atan2(C.fz,C.fx)*100)/100,ml:C.mpMl||0,th:C.mpTh||0,sp:C.mpSp||0,ta:Math.round((C.mpTa||0)*100)/100,d})}
  if(!k||k.r!=='h'){return}
  if(k.st!=='play'||(k.o&&mp.endedG===k.g)){mp.wait-=dt;if(mp.wait<=0){mp.wait=4;KB.banner(k.st!=='play'?'Waiting for the host to start…':'Waiting for the host to go again…',3)}if(S.g!==null)clearWorldMP(S);return}
  if(k.n===mp.lastN)return;mp.lastN=k.n;
@@ -4298,13 +4302,13 @@ function guestTick(dt){const G=KB.G,S=G.mpGuest,C=G.ctrl;const hp=mp.peers.find(
  if(Array.isArray(k.s))for(const a of k.s){if(!Array.isArray(a))continue;const key=String(a[0]);
   if(key===mp.me){const want=C.max*num(a[5],100)/100;if(a[6]){if(!C.down){C.hp=0;try{KB.downStaff(C)}catch(_){C.down=10}}C.down=Math.max(C.down,1.5)}else{if(C.down>0){C.down=0;try{KB.txt('Back on!',C.x,C.z,'#a8f0b8',2.4,true)}catch(_){}}C.hp=want}continue}
   seen[key]=1;let e=mp.pup[key];if(!e||e.s.id!==a[1]||G.staff.indexOf(e)<0){if(e)dropPuppet(e);if(Object.keys(mp.pup).length>=16||!staffById(a[1]))continue;e=mp.pup[key]=addPuppet(key,String(a[1]),num(a[2],0),num(a[3],0))}
-  e.tx=num(a[2],e.tx);e.tz=num(a[3],e.tz);e.ta=num(a[4],e.ta);e.hp=e.max*num(a[5],100)/100;if(a[6]){if(!e.down)e.down=999}else if(e.down)e.down=0;replay(e,num(a[7],0),num(a[8],0),num(a[9],0),num(a[10],e.ta))}
+  aim(e,num(a[2],e.tx),num(a[3],e.tz));e.ta=num(a[4],e.ta);e.hp=e.max*num(a[5],100)/100;if(a[6]){if(!e.down)e.down=999}else if(e.down)e.down=0;replay(e,num(a[7],0),num(a[8],0),num(a[9],0),num(a[10],e.ta))}
  for(const key in mp.pup)if(!seen[key]){dropPuppet(mp.pup[key]);delete mp.pup[key]}
  const live={};
- if(Array.isArray(k.f))for(let i=0;i+4<k.f.length;i+=5){const id=num(k.f[i],-1),ty=TYF()[num(k.f[i+1],0)]||'walkin',x=num(k.f[i+2],0)/10,z=num(k.f[i+3],0)/10,h=num(k.f[i+4],100);if(id<0)continue;live[id]=1;
+ if(Array.isArray(k.f))for(let i=0;i+4<k.f.length;i+=5){const id=num(k.f[i],-1),ty=TYF()[num(k.f[i+1],0)]||'walkin',x=num(k.f[i+2],0)/50,z=num(k.f[i+3],0)/50,h=num(k.f[i+4],100);if(id<0)continue;live[id]=1;
   let f=mp.foe[id];if(f&&f.dead)continue;
   if(!f){if(G.foes.length>70)continue;mp.vis=true;try{f=KB.mkFoe(ty,'front')}finally{mp.vis=false}f.mpId=id;f.puppet=true;f.out=false;f.wp=[];f.x=f.tx=x;f.z=f.tz=z;mp.foe[id]=f}
-  f.tx=x;f.tz=z;f.hp=Math.min(f.hp,f.max*h/100)}
+  aim(f,x,z);f.hp=Math.min(f.hp,f.max*h/100)}
  for(const id in mp.foe){const f=mp.foe[id];if(live[id])continue;if(!f.dead&&G.foes.indexOf(f)>=0){try{KB.killFoe(f)}catch(_){f.dead=true}}delete mp.foe[id];delete mp.dmg[id]}
  if(k.o&&mp.endedG!==k.g){mp.endedG=k.g;mp.force=true;try{KB.endGame(k.o===1)}finally{mp.force=false}}}
 function clearWorldMP(S){const G=KB.G;S.g=null;S.hud=null;for(const id in mp.foe){const f=mp.foe[id];if(!f.dead){f.dead=true;f.noFall=1}}mp.foe={};for(const key in mp.pup)dropPuppet(mp.pup[key]);mp.pup={}}
@@ -4363,7 +4367,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.id==='fxb-back'){KB.title();return}
  KB.showMenu('<div class="res" id="fxb-page"></div><div class="row"><button class="btn alt" id="fxb-back" type="button">Back</button></div>');document.getElementById('fxb-page').appendChild(block(null));draw();connect();if(dbState!=='wait'&&dbState!=='none')load()});
 try{const st=document.createElement('style');st.textContent=`
-#fx-board{margin:16px auto 6px;max-width:520px;text-align:left}
+#fx-board{margin:16px auto 6px;max-width:520px;text-align:left;background:#170708;border:2px solid #5c1418;border-radius:8px 16px 8px 16px;padding:12px 14px 14px;color:#f3efe4}
+#fx-board h3{font:400 26px/1.1 Bangers,Impact,sans-serif!important;letter-spacing:.04em;text-transform:uppercase}#fx-board .fxb-row:nth-child(odd){background:#ffffff0d}#fx-board .fxb-row .name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fx-board .fxb-msg{color:#d9c7c2!important}#fx-board input{border-color:#5c1418!important;background:#0a0405!important}
 #fx-board h3{font:700 22px/1.2 Fraunces,Georgia,serif;margin:12px 0 6px;color:#f3efe4}
 #fx-board label{display:block;font-size:14px;font-weight:700;margin-bottom:4px;color:#e9e4d6}
 #fx-board .fxb-in{display:flex;gap:8px;flex-wrap:wrap}
