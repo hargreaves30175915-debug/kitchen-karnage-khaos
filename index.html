@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="A 3D action game set in a country house hotel kitchen and dining room, where the kitchen and front-of-house team fight off waves of nightmare restaurant customers. Three modes: a brawler with AI teammates, a siege defending four doors while switching between defenders, and one-on-one boss fights against a food critic, a stag do best man, an influencer and a serial complainer. Toy-like three.js characters, white-tiled kitchen and wood-panelled dining room with terracotta curtains. Like a beat 'em up crossed with Overcooked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo:wght@400;600;800&family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#14271d;--panel:#1f3a2b;--panel2:#29473a;--line:#3a5d4b;--ink:#f3efe4;--dim:#b2c2b0;--paper:#f6efdf;--terra:#c8623f;--mustard:#e0ae2e;--teal:#2f7d84}
 *{box-sizing:border-box;min-width:0}
@@ -26,6 +26,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mustard);outlin
 </style>
 </head>
 <body>
+<div id="kk-load" style="position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 40%,#4a0f12 0%,#1a0708 50%,#050203 100%);color:#f1dcd6;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;text-align:center"><div style="font:900 clamp(44px,13vw,100px)/.88 Bangers,Impact,'Arial Black',sans-serif;letter-spacing:.03em;transform:rotate(-3deg);text-shadow:4px 4px 0 #000;color:#fff"><div style="font-size:.55em;letter-spacing:.14em">Kitchen</div><div style="color:#c1121f">Karnage</div><div style="color:#e0ae2e;margin-left:.9em">Khaos</div></div><div>Heating the pans…</div></div>
+<script>setTimeout(function(){var e=document.getElementById('kk-load');if(e)e.remove()},45000)</script>
 <style>
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -86,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mustard);outlin
 <button class="tb" id="bT">Throw</button><button class="tb" id="bP">Pan</button><button class="tb" id="bE">Special</button><button class="tb" id="bD">Dash</button><button class="tb" id="bQ">Switch</button></div>
 
 <style>
-#menu{position:fixed;inset:0;background:radial-gradient(circle at 70% 20%,#2a5a42,#14271d 70%);overflow:auto;padding:24px 16px}
+#menu{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#3a0d0f 0%,#170708 45%,#070304 100%);overflow:auto;padding:24px 16px}
 #menu[hidden]{display:none}
 .mw{max-width:1100px;margin:0 auto}
 .mt{font:700 clamp(36px,6vw,64px)/1 Fraunces,Georgia,serif;margin:8px 0 6px}
@@ -4916,6 +4918,7 @@ function show(){if(shown)return;shown=true;const d=document.createElement('div')
  d.innerHTML='<div class="fxi-in"><div class="fxi-ic">'+(SK?SK.splat('#a50f14',230,53):'')+'<svg class="fxi-art" viewBox="0 0 200 200" width="170" height="170" aria-hidden="true"><g class="fxi-cl"><rect x="30" y="118" width="46" height="13" rx="6" fill="#8a5a32" transform="rotate(-45 53 124)"/><path d="M70 60h74a8 8 0 0 1 8 8v44H70z" fill="#dfe5e8" stroke="#70797f" stroke-width="3" transform="rotate(-45 100 100)"/><circle cx="121" cy="58" r="5" fill="#170708"/><path d="M92 128c8 3 15-3 23-12l9 9c-9 12-21 18-34 12z" fill="#a50f14"/></g><g class="fxi-pan"><path d="M112 112 L170 166" stroke="#18181b" stroke-width="17" stroke-linecap="round"/><circle cx="96" cy="98" r="48" fill="#18181b"/><circle cx="96" cy="98" r="41" fill="#3c3c42"/><path d="M70 90c2-18 30-24 40-10 16-2 22 22 6 30-6 16-34 12-38-2-12-2-14-14-8-18z" fill="#f6f1e6"/><circle cx="96" cy="100" r="11" fill="#e0ae2e"/><path d="M118 76c6 2 10 8 9 15" fill="none" stroke="#a50f14" stroke-width="6" stroke-linecap="round"/></g></svg></div>'
   +'<h1 class="fxi-t">'+(SK?SK.logo():'Kitchen Karnage Khaos')+'</h1><p class="fxi-tag">The customers have turned.</p><p class="fxi-go">Tap to start</p><p class="fxi-cr">Music: “Street Beat” by DavidKBD · CC BY 4.0 · converted to MP3</p></div>';
  document.body.appendChild(d);try{if(SK)SK.bg(d,true)}catch(e){}
+ try{const L=document.getElementById('kk-load');if(L)L.remove()}catch(e){}
  try{const letters=(el,base,step,cls)=>{const tn=[...el.childNodes].find(n=>n.nodeType===3);if(!tn)return;const f=document.createDocumentFragment();[...tn.textContent].forEach((ch,i)=>{const o=document.createElement('span');o.className='fxi-l '+cls;o.style.animationDelay=(base+i*step).toFixed(2)+'s';const n=document.createElement('span');n.className='fxi-j';n.textContent=ch;n.style.animationDelay=(-(i*.37)%1.3).toFixed(2)+'s';n.style.animationDuration=(.5+((i*7)%5)*.09).toFixed(2)+'s';o.appendChild(n);f.appendChild(o)});el.replaceChild(f,tn)};
   letters(d.querySelector('.kk-w1'),.25,.03,'in-l');letters(d.querySelector('.kk-w2'),.6,.06,'in-s');letters(d.querySelector('.kk-w3'),1.15,.07,'in-r');
   const fl=document.createElement('i');fl.className='fxi-flash';d.appendChild(fl);
