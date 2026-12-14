@@ -3972,6 +3972,7 @@ KB.wrap('update',o=>function(dt){const G=KB.G,before=G&&G.shots?G.shots.slice():
 KB.wrap('sync',o=>function(dt){
  try{const G=KB.G;if(G&&G.falls)for(let i=G.falls.length-1;i>=0;i--){const d=G.falls[i];if(d.t>1.2&&d.m&&!d.dead){G.falls.splice(i,1);bodies.push(d.m);if(bodies.length>MAXB){const old=bodies.shift();simple(old);KB.scene.remove(old)}}}}catch(e){}
  return o.apply(this,arguments)});
+window.fixesWipe=()=>{try{const G=KB.G;if(G&&G.falls){for(const d of G.falls)if(d.m)KB.scene.remove(d.m);G.falls.length=0}wipe()}catch(e){}};
 window.fixesLie=(x,z,col)=>simple({position:{x,z},userData:{fixCol:col}});
 window.fixesLitter=()=>({bodies:bodies.length,simple:Math.min(nS,MAXS),items:items.length});
 }catch(e){try{console.warn('fixes litter',e)}catch(_){}}})();
@@ -4017,6 +4018,7 @@ const MINE={wmelee:1,wrange:1,dmg:1,rate:1,melee:1,spec:1,dash:1,crit:1,aura:1,c
 function shop(open){let el=document.getElementById('fx-shop');const G=KB.G,W=G&&(G.swarm||G.mpGuest),S=GS(),guest=!!(G&&G.mpGuest);
  if(!open||!W||!S){if(el)el.remove();if(W&&W.shop){W.shop=false;if(!guest){KB.paused=false;try{KB.last=performance.now()}catch(e){}}}return}
  if(!el){el=document.createElement('div');el.id='fx-shop';document.body.appendChild(el)}
+ if(!W.shop&&window.fixesWipe)fixesWipe();
  W.shop=true;if(!guest)KB.paused=true;const U=KB.game.UPG;
  const card=(u,i)=>{const l=S.lv[u.id]||0,full=u.max&&l>=u.max,c=price(u),no=full||c>S.coins;let pips='';
    if(u.tiers){pips='<div class="fxt">'+u.tiers.map((t,k)=>'<span class="'+(k<l?'got':k===l?'cur':k===l+1?'nxt':'')+'" title="'+t.n+'">'+t.i+'</span>').join('')+'</div>'}
