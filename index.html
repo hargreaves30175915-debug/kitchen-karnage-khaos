@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 11:10"</script>
+<script>window.KK_BUILD="15 Dec 11:49"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -4877,6 +4877,14 @@ set('ivan','Mafia massacre','Opens up on the whole dining room: a long sweeping 
   const was=S&&S.spCtx;if(S)S.spCtx=1;try{KB.fire(e,dx,dz,'tomato',26*(m||1),'staff',26)}catch(_){}finally{if(S)S.spCtx=was}
   KB.burst(e.x+dx*.7,1.25,e.z+dz*.7,'#ffd23a',3,3,.4);if(i%4===0){KB.G.shake=Math.max(KB.G.shake,.12);try{KB.sfx('pan')}catch(_){}}});
  later(N*.055+.05,()=>{e.fx=Math.cos(a0);e.fz=Math.sin(a0);e.yaw=a0})});
+set('pat','Fryer burn','Picks up the deep fat fryer and chucks the lot over them. Boiling oil everywhere: a big hit, then they keep burning','Fryer coming over!',9,(e,m)=>{
+ KB.txt('FRYER BURN!',e.x,e.z,'#ff8a1a',3,true);const G=KB.G;let tx=e.x+(e.fx||1)*4.5,tz=e.z+(e.fz||0)*4.5;
+ try{let best=0;for(const f of G.foes){if(f.dead||Math.hypot(f.x-e.x,f.z-e.z)>10)continue;let n=0;for(const q of G.foes)if(!q.dead&&Math.hypot(q.x-f.x,q.z-f.z)<3.2)n++;if(n>best){best=n;tx=f.x;tz=f.z}}}catch(_){}
+ let fr=null;try{const T=KB.THREE;fr=new T.Group();KB.mk(KB.box(.55,.38,.4),KB.mat('#c9d0d4',{metalness:.8,roughness:.3}),0,0,0,fr);KB.mk(KB.box(.47,.05,.32),'#e0a21e',0,.2,0,fr);KB.mk(KB.box(.5,.04,.04),'#222',0,.1,.24,fr);fr.position.set(e.x,1.5,e.z);KB.scene.add(fr)}catch(_){fr=null}
+ const sx=e.x,sz=e.z,N=14;for(let i=1;i<=N;i++)later(i*.035,()=>{if(!fr)return;const t=i/N;fr.position.set(sx+(tx-sx)*t,1.5+Math.sin(t*Math.PI)*2.2-t*1.2,sz+(tz-sz)*t);fr.rotation.x=t*7;fr.rotation.z=t*4;if(i%2===0)KB.burst(fr.position.x,fr.position.y,fr.position.z,'#e0a21e',2,2,.4)});
+ later(N*.035+.02,()=>{if(fr){try{KB.scene.remove(fr)}catch(_){}}KB.G.shake=.4;try{KB.sfx('sp')}catch(_){}for(const r of[1.5,3,4.4])KB.ring(tx,tz,r,'#ff8a1a',0,'none',16);KB.burst(tx,.8,tz,'#e0a21e',36,7,1.2);KB.burst(tx,1.2,tz,'#ff5a1a',16,5,1);
+  const lit=[];around({x:tx,z:tz},4.6,(f,dx,dz,q)=>{lit.push(f);const k=f.boss?.35:1;f.kx+=dx*8*k;f.kz+=dz*8*k;f.stun=Math.max(f.stun||0,f.boss?.4:1);f.slow=Math.max(f.slow||0,4);KB.hurt(f,(q<2.2?70:45)*(m||1),e)});
+  for(let j=1;j<=6;j++)later(j*.5,()=>{for(const f of lit){if(f.dead)continue;KB.hurt(f,7*(m||1),e,true);KB.burst(f.x,1.2,f.z,'#ff8a1a',3,2.5,.6)}})})});
 const fast=new Map();
 KB.on('start',()=>{for(const [st,v] of fast)st.spd=v;fast.clear()});
 set('dom','Ultra pace','Head chef, ultra runner: six seconds at full sprint, knocking over anyone in the way','On your left!',10,(e,m)=>{
