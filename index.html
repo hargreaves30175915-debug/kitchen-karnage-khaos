@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 16:58"</script>
+<script>window.KK_BUILD="15 Dec 17:45"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -992,7 +992,7 @@ function buildReal(spec,opt={}){
   else if(/Eyeball/.test(nm))avMat(n.material,{CM_HEADGRP:'',CM_EYE:''},U);
   else avMat(n.material,{CM_HEADGRP:''},U);
   if(opt.lite&&nm==='AvatarHead')n.castShadow=false;});
- if(spec.id==='fatdom'||spec.id==='archie'){const head=o.getObjectByName('AvatarHead');if(head){groomDom(head.geometry,B,U,spec.id==="archie");head.material.bumpMap=skinGrain();head.material.bumpScale=.00028;head.material.roughness=.61;head.material.needsUpdate=true}}
+ if(spec.id==='fatdom'||spec.id==='archie'){const head=o.getObjectByName('AvatarHead');if(head){if(spec.id!=='archie')groomDom(head.geometry,B,U,false);head.material.bumpMap=skinGrain();head.material.bumpScale=.00028;head.material.roughness=.61;head.material.needsUpdate=true}}
  if(spec.id==='archie'){
 const collar=modelFrame(B.Spine2,new THREE.Vector3()),fabric=new THREE.MeshStandardMaterial({color:'#f3f2ef',roughness:.9,side:THREE.DoubleSide});
 for(let d of [-1,1]){
