@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 00:02"</script>
+<script>window.KK_BUILD="15 Dec 00:10"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -4041,7 +4041,7 @@ function shop(open){let el=document.getElementById('fx-shop');const G=KB.G,W=G&&
  used.crew=1;
  const rest=U.map((u,i)=>used[u.id]||(guest&&!MINE[u.id])?'':card(u,i)).join('');if(rest)body+='<h4>Extras</h4><div class="fxg">'+rest+'</div>';
  const sc=el.querySelector('.fxbody'),st0=sc?sc.scrollTop:0,hr=el.querySelector('.fxhire'),sl0=hr?hr.scrollLeft:0;
- el.innerHTML='<div class="fxs"><div class="fxhd"><div><h3>Round '+(W.round||'')+' cleared</h3><p>'+(guest?'Your service charge ':'Service charge ')+'<b>£'+S.coins+'</b></p></div><button type="button" class="btn" id="fx-next">'+(guest?'Done':'Round '+(W.round+1)+' ▶')+'</button></div><p id="fx-wait"></p><div class="fxbody">'+body+'</div>'+hire+'</div>';
+ el.innerHTML='<div class="fxs"><div class="fxhd"><div><h3>Round '+(W.round||'')+' cleared</h3><p>'+(guest?'Your service charge ':'Service charge ')+'<b>£'+S.coins+'</b></p></div>'+(guest?'':'<button type="button" class="btn" id="kk-finish" title="End the run here and save your score">Cash out</button>')+'<button type="button" class="btn" id="fx-next">'+(guest?'Done':'Round '+(W.round+1)+' ▶')+'</button></div><p id="fx-wait"></p><div class="fxbody">'+body+'</div>'+hire+'</div>';
  try{const a=el.querySelector('.fxbody'),h=el.querySelector('.fxhire');if(a)a.scrollTop=st0;if(h)h.scrollLeft=sl0}catch(e){}
  try{for(const b of el.querySelectorAll('[data-fxh]')){const q=KB.STAFF.find(z=>z.id===b.dataset.fxh);if(q){b.querySelector('b').textContent=KB.nm(q);b.querySelector('small').textContent=q.role+' · '+(KB.SP[q.sp]||['Special'])[0]}}}catch(e){}}
 const MAXTEAM=8,hirePrice=W=>Math.round(90*Math.pow(1.55,W.hired||0)/5)*5;
@@ -4082,6 +4082,7 @@ try{const st=document.createElement('style');st.textContent=`
 #fx-shop .fxh b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fx-shop .fxh small{font-size:9.5px;line-height:1.15;-webkit-line-clamp:2}
 @media (max-width:640px){#fx-shop{padding:6px}#fx-shop .fxs{max-height:94vh}#fx-shop .fxg,#fx-shop .fxg.wide{grid-template-columns:1fr 1fr}#fx-shop .fxc{padding:6px 7px}#fx-shop .fxh{width:80px}}
 #fx-shop #fx-next{background:linear-gradient(180deg,#d7202c,#8e0d12);border:2px solid #000;border-radius:6px 14px 6px 14px;box-shadow:3px 3px 0 #000;font:400 20px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+#fx-shop #kk-finish{margin:0 0 0 auto;padding:8px 11px;min-height:0;font:400 15px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:#1d0b0c;color:#f3efe4;border:2px solid #5c1418;border-radius:6px 12px 6px 12px;white-space:nowrap;flex:none;width:auto}#fx-shop .fxhd>div{min-width:0}
 #fx-shop .fxc{border-radius:5px 12px 5px 12px}#fx-shop .fxc:not(.no):hover{border-color:#ffb703;box-shadow:0 0 14px #c1121f88}`;document.head.appendChild(st)}catch(e){}
 /* rounds */
 const size=n=>n<=10?14+18*(n-1):176+6*(n-10);
@@ -4135,7 +4136,7 @@ KB.wrap('modeTick',o=>function(dt){const G=KB.G,W=G&&G.swarm;if(!W||G.over)retur
   for(const s of G.staff)if(s.down>0&&s!==G.ctrl){s.down=0;s.hp=s.max*.6}
   const rk=RANK.find(q=>q[0]===n);if(rk){const pz=n*20,S2=GS();if(S2){S2.coins+=pz;S2.earned+=pz}W.rank=rk[1];KB.banner('Round '+n+' cleared. You made '+rk[1]+'! Bonus £'+(bonus+pz),3)}else KB.banner('Round '+n+' cleared. Bonus £'+bonus,1.8)}});
 KB.wrap('endGame',o=>function(win){const G=KB.G;
- try{if(G&&(G.swarm||G.mpHost)&&!win&&!G.over){const up=G.staff.filter(s=>!s.down&&!s.modesP2&&s!==G.ctrl),alt=G.swarm?up.filter(s=>!s.puppet).sort((a,b)=>b.hp-a.hp)[0]:null;
+ try{if(G&&(G.swarm||G.mpHost)&&!win&&!G.over&&!G.quitRun){const up=G.staff.filter(s=>!s.down&&!s.modesP2&&s!==G.ctrl),alt=G.swarm?up.filter(s=>!s.puppet).sort((a,b)=>b.hp-a.hp)[0]:null;
   if(alt){G.ctrl.ai=true;alt.ai=false;G.ctrl=alt;KB.banner('You are now '+KB.nm(alt.s),1.6);return}
   if(up.some(s=>s.puppet))return}}catch(e){}
  return o.apply(this,arguments)});
@@ -4947,6 +4948,16 @@ KB.wrap('title',o=>function(){const r=o.apply(this,arguments);try{dress();const 
 KB.wrap('picker',o=>function(){const r=o.apply(this,arguments);try{dress();const t=KB.$('mw').querySelector('.mt');if(t&&/Who/.test(t.textContent))t.innerHTML='Who\'s <span>on</span> tonight?';const g=document.getElementById('goB');if(g)g.textContent='Let them have it'}catch(e){}return r});
 dress();
 }catch(e){try{console.warn('fixes skin',e)}catch(_){}}})();
+
+/* ---------- cash out: end a run when you choose and still post the score ---------- */
+(function(){'use strict';try{
+const KB=window.KB;if(!KB)return;let armed=0;
+function finish(){const G=KB.G;if(!G||G.over||!G.swarm)return;G.quitRun=1;try{if(window.fixesShop)fixesShop(false)}catch(e){}try{KB.$('menu').hidden=true}catch(e){}KB.paused=false;try{KB.endGame(false)}catch(e){try{console.warn('fixes cash out',e)}catch(_){}}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#kk-finish');if(!t)return;e.preventDefault();e.stopPropagation();
+ const now=Date.now();if(now-armed>4000){armed=now;t.dataset.o=t.textContent;t.textContent='Sure? Tap again';setTimeout(()=>{try{if(t.isConnected&&Date.now()-armed>=3900)t.textContent=t.dataset.o}catch(_){}},4000);return}armed=0;finish()},true);
+KB.wrap('togglePause',o=>function(){const r=o.apply(this,arguments);try{const q=document.getElementById('quitB'),G=KB.G;if(q){q.textContent='Quit, no score';if(G&&G.swarm&&!G.over&&!document.getElementById('kk-finish')){const b=document.createElement('button');b.className='btn';b.id='kk-finish';b.type='button';b.textContent='Cash out and save score';q.parentNode.insertBefore(b,q)}}}catch(e){}return r});
+KB.wrap('showMenu',o=>function(h){try{const G=KB.G;if(G&&G.quitRun&&typeof h==='string'&&h.indexOf('Kitchen overrun.')>=0){const n=(G.swarm&&G.swarm.cleared)||0;h=h.replace('Kitchen overrun.','Service over.').replace("They're in the walk-in eating the garnish. Regroup and go again.",'You cashed out after round '+n+'. Put your name on the board.')}}catch(e){}return o.call(this,h)});
+}catch(e){try{console.warn('fixes cash out',e)}catch(_){}}})();
 
 /* ---------- update button for the website and the home-screen app ---------- */
 (function(){'use strict';try{
