@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 00:55"</script>
+<script>window.KK_BUILD="15 Dec 10:34"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -3825,7 +3825,8 @@ const add=[
  {id:'ash',name:'Ash',role:'Demi CDP',rv:{hair:'curly'},f:{jaw:-.05,cheek:.55,nose:-.1,chin:-.2,fat:.15},look:{skin:'#e0b8a4',hc:'#5c3d28',top:'whites',apron:'#4f5a3a',h:.93,w:.97,eye:'#5a3d28'},sp:'burst',hp:100,spd:5.7,shot:'roll',dmg:18},
  {id:'louis',name:'Louis',role:'Demi CDP',rv:{hair:'short'},f:{jaw:.07,cheek:.25,nose:.1,muscle:1},look:{skin:'#dcae98',hc:'#b4562a',beard:'short',bc:'#b95a2c',top:'whites',apron:'#6e6146',eye:'#6a6a55'},sp:'spin',hp:125,spd:5.2,shot:'roll',dmg:21},
  {id:'bkatie',name:'Katy',role:'Breakfast chef',rv:{hair:'bun'},f:{jaw:-.08,nose:-.2,chin:-.4,cheek:.6},look:{skin:'#dcb09a',hc:'#6b4a32',top:'whites',apron:'#6e6146',h:.74,w:.9,fem:1,eye:'#5a3d28'},sp:'flour',hp:95,spd:6.1,shot:'sausage',dmg:17},
- {id:'adam',name:'Adam',role:'Sous chef',rv:{glasses:'tort'},f:{headW:.04,jaw:.1,cheek:.55,fat:.5,nose:.15},look:{skin:'#c9997c',hc:'#3b3531',beard:'full',bc:'#3f3935',top:'black',apron:'#2c2c30',w:1.08,eye:'#4a3526'},sp:'shout',hp:130,spd:5,shot:'roll',dmg:21}];
+ {id:'adam',name:'Adam',role:'Sous chef',rv:{glasses:'tort'},f:{headW:.04,jaw:.1,cheek:.55,fat:.5,nose:.15},look:{skin:'#c9997c',hc:'#3b3531',beard:'full',bc:'#3f3935',top:'black',apron:'#2c2c30',w:1.08,eye:'#4a3526'},sp:'shout',hp:130,spd:5,shot:'roll',dmg:21},
+ {id:'russ',name:'Russ',role:'Breakfast supervisor',rv:{glasses:'aviator'},f:{headW:.03,jaw:.06,cheek:.5,fat:.45,nose:.1},look:{skin:'#e2b196',hc:'#8a6c4e',beard:'full',bc:'#a39a90',top:'jumper',tc:'#1b2440',legs:'#181d2e',w:1.08,h:.95,eye:'#5a4a3a'},sp:'comp',hp:120,spd:5,shot:'plate',dmg:19}];
 const S=KB.STAFF,at=Math.max(0,S.findIndex(s=>s.id==='fatdom'));
 for(const a of add)if(!S.some(s=>s.id===a.id))S.splice(at<0?S.length:S.findIndex(s=>s.id==='fatdom'),0,a);
 KB.on('ready',AV=>{try{if(!AV)KB.makeThumbs(add,s=>KB.buildPerson(s.look))}catch(e){}});
@@ -3927,6 +3928,7 @@ const LINES={
  archie:['Red or white?','Corked!','A cheeky little vintage.','It pairs well with regret.'],
  justin:['Two covers!','Table for none!','Do you have a reservation?','We are fully booked. For you.'],
  ash:['On it!','Heard!','Chef, is this normal?','They did not teach this at college.'],
+ russ:['Do you want an omelette?','Leave it with me!','I have got a jumper and I am not afraid to use it.','Right, who wants some?','That is coming out of the budget.'],
  adam:['Yes Chef. No, wait. I am Chef.','Who touched my section?','That is not how I showed you.','Glasses off. This just got serious.'],
  louis:["I'll smash you up bruv!",'Come on then bruv!','You what, bruv?','Out you go, bruv.','You\'re softer than a lamp post.'],
  bkatie:['Sausages are up!','Full English!','Breakfast finished at ten!','Sausage, to the face!','I was just about to finish.','Stupid idiots!!']};
@@ -4859,6 +4861,11 @@ set('katie','Toaster burn','The toaster goes off like a flamethrower: red-hot to
  for(let i=1;i<=4;i++)later(i*.05,()=>{for(const a of[-.45,0,.45]){const c=Math.cos(a),sn=Math.sin(a),px=e.x+(dx*c-dz*sn)*i*1.6,pz=e.z+(dz*c+dx*sn)*i*1.6;KB.burst(px,1.1,pz,i%2?'#ff7a1a':'#ffd23a',7,4,.8)}});
  const lit=[];around(e,7,(f,ax,az)=>{if(ax*dx+az*dz<.45)return;lit.push(f);const k=f.boss?.4:1;f.kx+=ax*5*k;f.kz+=az*5*k;f.stun=Math.max(f.stun||0,f.boss?.2:.5);KB.hurt(f,38*(m||1),e)});
  for(let i=1;i<=6;i++)later(i*.5,()=>{for(const f of lit){if(f.dead)continue;KB.hurt(f,10*(m||1),e,true);KB.burst(f.x,1.3,f.z,'#ff7a1a',3,2.5,.6)}})});
+set('russ','Do you want an omelette?','Omelettes for the whole room, whether they ordered one or not. Everyone near him gets one in the face: hurt, blinded and slowed','Do you want an omelette?',8,(e,m)=>{
+ KB.txt('DO YOU WANT AN OMELETTE?',e.x,e.z,'#ffd23a',3.2,true);KB.G.shake=.25;try{KB.sfx('sp')}catch(_){}
+ for(const r of[1.6,3.2,4.8,6.2])KB.ring(e.x,e.z,r,'#ffd23a',0,'none',14);
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;later(i*.02,()=>KB.burst(e.x+Math.cos(a)*2.2,1.3,e.z+Math.sin(a)*2.2,i%2?'#ffd23a':'#fff3b0',6,5,.9))}
+ around(e,6.4,(f,dx,dz,q)=>{const k=f.boss?.35:1;f.kx+=dx*7*k;f.kz+=dz*7*k;f.stun=Math.max(f.stun||0,f.boss?.6:2);f.slow=Math.max(f.slow||0,5);KB.hurt(f,(q<3?60:42)*(m||1),e);KB.burst(f.x,1.55,f.z,'#ffd23a',4,2,.5)})});
 const fast=new Map();
 KB.on('start',()=>{for(const [st,v] of fast)st.spd=v;fast.clear()});
 set('dom','Ultra pace','Head chef, ultra runner: six seconds at full sprint, knocking over anyone in the way','On your left!',10,(e,m)=>{
