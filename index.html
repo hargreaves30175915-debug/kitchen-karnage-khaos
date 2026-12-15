@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 12:57"</script>
+<script>window.KK_BUILD="15 Dec 14:51"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -147,7 +147,7 @@ const SP={shout:['Service!','Stuns every customer near you'],spin:['Pan spin','H
 const STAFF=[
  {id:'dom',name:'Dom',role:'Head chef',rv:{self:1},look:{skin:'#c49c8c',hc:'#5e4030',beard:'short',bc:'#6a4a34',top:'whites',apron:'#6e6146'},sp:'shout',hp:120,spd:5.3,shot:'roll',dmg:20},
  {id:'joe',name:'Joe',role:'Junior sous',rv:{},f:{headW:.03,jaw:.06,cheek:.6,fat:.3,nose:.1},look:{skin:'#cfa088',hc:'#2c211b',beard:'short',bc:'#2c211b',top:'whites',apron:'#556040',eye:'#5a3d28'},sp:'spin'},
- {id:'sylvester',name:'Sylvester',role:'Sous chef',rv:{},f:{len:.006,jaw:-.03,nose:.2,chin:.5,forehead:1},look:{skin:'#d3a48e',hc:'#7a5c40',beard:'stubble',bc:'#7a5c40',top:'whites',apron:'#6b5236',eye:'#5a7088'},sp:'burst'},
+ {id:'sylvester',name:'Sylvester',role:'Sous chef',rv:{},f:{headW:.24,len:.006,jaw:-.03,nose:.2,chin:.5,forehead:1},look:{skin:'#d3a48e',hc:'#7a5c40',beard:'stubble',bc:'#7a5c40',top:'whites',apron:'#6b5236',eye:'#5a7088'},sp:'burst'},
  {id:'clinton',name:'Clinton',role:'Senior CDP',rv:{},f:{headW:.06,jaw:.13,fat:1.1,cheek:.9,belly:1.1},look:{skin:'#c99a80',hc:'#241c18',beard:'full',bc:'#241c18',top:'whites',apron:'#4a4a4c',w:1.16,h:1.06,eye:'#5a3d28'},sp:'spin',hp:150,spd:4.6,shot:'pan',dmg:23,big:1},
  {id:'will',name:'Will',role:'Demi CDP',rv:{hat:'durag'},prop:{head:.72,legs:.6},f:{jaw:.08,nose:.25,cheek:.2,muscle:2.3},look:{skin:'#9a6a48',hc:'#17120f',beard:'full',bc:'#17120f',top:'long',apron:'#556040',w:1.24,eye:'#3a2618'},sp:'burst',shot:'skewer',dmg:22},
  {id:'tatti',name:'Tatti',role:'Senior CDP',rv:{hat:'cap'},f:{nose:.25,cheek:.4,jaw:.02,len:.002},look:{skin:'#74502f',hc:'#1c1714',beard:'full',bc:'#c9c9c4',top:'black',apron:'#4a4a4c',eye:'#2e1e12'},sp:'shout'},
@@ -158,7 +158,7 @@ const STAFF=[
  {id:'pat',name:'Sally',role:'KP',rv:{},f:{fat:.7,jaw:.07,cheek:.5,nose:.3,belly:.7,headW:.03},look:{skin:'#b58460',hc:'#231f1c',top:'shirt',tc:'#1d2433',w:1.06,eye:'#3a2618'},sp:'burst',shot:'sponge',hp:115,spd:4.8},
  {id:'tatiana',name:'Tatiana',role:'Restaurant manager',rv:{hair:'bun',hoops:1},f:{jaw:-.07,nose:-.2,chin:-.3,cheek:.6},look:{skin:'#d6a88e',hc:'#2a1e18',top:'shirt',lips:1,h:.92,w:.92,fem:1,eye:'#3a2618'},sp:'comp',shot:'bottle',dmg:21,spd:5.7,hp:100},
  {id:'alex',name:'Alex',role:'Front of house',rv:{},f:{jaw:.03,nose:.15,chin:.4},look:{skin:'#c9987a',hc:'#1f1814',beard:'tache',bc:'#1f1814',top:'shirt',eye:'#3a2618'},sp:'comp',shot:'bottle',dmg:21},
- {id:'archie',name:'Archie',role:'Wine boy',rv:{recede:1},f:{headW:-.035,jaw:-.16,cheek:-.3,fat:0,nose:.75,len:.013,chin:-.7},look:{skin:'#dcb09c',hc:'#2b1f18',top:'shirt',eye:'#5a3d28',h:1.13},sp:'comp',shot:'bottle',dmg:21,spd:5.9,hp:95},
+ {id:'archie',name:'Archie',role:'Wine boy',rv:{recede:1},f:{headW:.24,jaw:-.16,cheek:-.3,fat:0,nose:.75,len:.013,chin:-.7},look:{skin:'#dcb09c',hc:'#2b1f18',top:'shirt',eye:'#5a3d28',h:1.13},sp:'comp',shot:'bottle',dmg:21,spd:5.9,hp:95},
  {id:'justin',name:'Justin',role:'Front of house',rv:{hair:'bun'},f:{jaw:-.06,nose:-.15,chin:-.2,len:.003,cheek:.2},look:{skin:'#dcb29c',hc:'#c8a468',top:'shirt',fem:1,h:.95,w:.93,eye:'#4a6a8a'},sp:'comp',shot:'bottle',dmg:21,spd:5.6,hp:100},
  {id:'fatdom',name:'Fat Dom',role:'Head chef, the early years',rv:{keepHair:1},f:{fat:1.3,belly:1.2,cheek:1,jaw:.12,headW:.04},look:{skin:'#c49c8c',hc:'#3a2a20',beard:'full',bc:'#33251d',top:'whites',tc:'#efe8d6',w:1.1},sp:'spin',hp:170,spd:4.3,shot:'pan',dmg:26}
 ];
@@ -4993,29 +4993,32 @@ const KB=window.KB;if(!KB)return;const mine=String(window.KK_BUILD||'');
 if(!mine||!/^https?:$/.test(location.protocol)||(window.claude&&claude.use))return;
 const CN='karnage-offline-v1',canOff=('serviceWorker' in navigator)&&('caches' in window)&&(location.protocol==='https:'||location.hostname==='localhost');
 let latest='',state='idle',off=(()=>{try{return localStorage.getItem('kk-offline')||''}catch(e){return ''}})(),offState=off?'done':'idle',prog='';
-if(canOff){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if(canOff){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update().catch(()=>{})}catch(e){}setTimeout(()=>{try{if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({kk:'refresh'})}catch(e){}},6000)}).catch(()=>{})}catch(e){}}
 const check=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{latest=String(t||'').trim();return latest}).catch(()=>'');
 const OWN=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','ash.fbx','music/menu.mp3','music/g1.mp3','music/g2.mp3','music/g3.mp3','music/g4.mp3','music/g5.mp3'];
 async function put(c,url,own){const r=await fetch(url,own===true?{cache:'reload'}:own==='cors'?{mode:'cors'}:{mode:'no-cors'});if(own===true&&!r.ok)throw new Error(url+' '+r.status);await c.put(url,r)}
 async function saveOffline(onlyPage){const c=await caches.open(CN);
- if(onlyPage){await put(c,'./',true);await put(c,'index.html',true);return}
+ if(onlyPage){const v=onlyPage,r=await fetch('index.html?fresh='+encodeURIComponent(v)+'&_='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('page '+r.status);const t=await r.text();
+  if(t.indexOf('KK_BUILD="'+v+'"')<0)throw new Error('not out yet');const mk=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await c.put('./',mk());await c.put('index.html',mk());await c.put('kk-saved-version',new Response(v));return}
  const ext=[...document.querySelectorAll('script[src],link[rel=stylesheet][href]')].map(e=>e.src||e.href).filter(u=>/^https?:/.test(u)&&new URL(u).origin!==location.origin);
  ext.push(window.__peerSrc||'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js');
  const fonts=[];for(const u of ext){if(/fonts\.googleapis/.test(u)){try{const t=await (await fetch(u)).text();await c.put(u,new Response(t,{headers:{'Content-Type':'text/css'}}));(t.match(/url\((https:[^)]+)\)/g)||[]).forEach(m=>fonts.push(m.slice(4,-1)))}catch(e){}}}
  const all=OWN.map(u=>[u,true]).concat(ext.filter(u=>!/fonts\.googleapis/.test(u)).map(u=>[u,false]),[...new Set(fonts)].map(u=>[u,'cors']));
- let n=0;for(const [u,own] of all){prog=(++n)+' of '+all.length;paint();try{await put(c,u,own)}catch(e){if(own===true)throw e}}}
+ let n=0;for(const [u,own] of all){prog=(++n)+' of '+all.length;paint();try{await put(c,u,own)}catch(e){if(own===true)throw e}}
+ try{await c.put('kk-saved-version',new Response(mine))}catch(e){}}
 function paint(){const b=document.getElementById('kk-upd');if(!b)return;const newer=latest&&latest!==mine;
- b.textContent=state==='busy'?'Updating…':state==='check'?'Checking…':newer?'Update available · tap to update':state==='same'?'You have the latest version':state==='fail'?'Could not check (offline?)':'Check for update';
+ b.textContent=state==='busy'?'Updating…':state==='check'?'Checking…':newer?'Update available · tap to update':state==='same'?'You have the latest version':state==='fail'?'Could not check (offline?)':state==='wait'?'Update is still rolling out. Try again in 5 minutes':'Check for update';
  b.classList.toggle('hot',!!newer);const v=document.getElementById('kk-ver');if(v)v.textContent='Version '+mine+(offState==='done'?' · saved for offline play':'');
  const o=document.getElementById('kk-off');if(o){o.hidden=!canOff;o.textContent=offState==='busy'?'Downloading '+prog+'…':offState==='done'?'Offline copy saved ✓':offState==='fail'?'Download failed. Try again':'Download for offline play (26 MB)';o.disabled=offState==='busy'}}
 function go(){if(state==='busy'||state==='check')return;state='check';paint();check().then(v=>{if(!v){state='fail';paint();return}if(v===mine){state='same';paint();return}
- state='busy';paint();const url=location.pathname+'?v='+encodeURIComponent(v);
+ state='busy';paint();const url=location.pathname+'?v='+encodeURIComponent(v)+'&_='+Date.now();
  const fin=()=>{try{if(off)localStorage.setItem('kk-offline',v)}catch(e){}location.replace(url)};
- if(off&&canOff)saveOffline(true).then(fin,fin);else fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(fin)})}
+ if(off&&canOff)saveOffline(v).then(fin,()=>{state='wait';paint()});else fin()})}
 function getOff(){if(offState==='busy')return;offState='busy';prog='';paint();saveOffline(false).then(()=>{off=mine;offState='done';try{localStorage.setItem('kk-offline',mine)}catch(e){}paint()},e=>{offState='fail';paint();try{console.warn('fixes offline',e)}catch(_){}})}
 KB.wrap('title',o=>function(){const r=o.apply(this,arguments);try{const m=KB.$('mw');if(m&&!m.querySelector('#kk-upd')){const d=document.createElement('div');d.className='row';d.id='kk-updrow';d.innerHTML='<button type="button" class="btn alt" id="kk-upd"></button><button type="button" class="btn alt" id="kk-off"></button><span id="kk-ver"></span>';m.appendChild(d);d.querySelector('#kk-upd').addEventListener('click',go);d.querySelector('#kk-off').addEventListener('click',getOff);paint()}}catch(e){}return r});
 const st=document.createElement('style');st.textContent='#kk-updrow{margin-top:6px;align-items:center}#menu #kk-upd,#menu #kk-off{font-size:15px;padding:9px 16px}#menu #kk-off:disabled{opacity:.8}#menu #kk-upd.hot{background:linear-gradient(180deg,#ffb703,#e08a00);color:#170708;border-color:#000;text-shadow:none;animation:kkUpd 1.2s ease-in-out infinite}#kk-ver{color:#b39a95;font-size:12px;letter-spacing:.04em;flex-basis:100%}@keyframes kkUpd{50%{transform:scale(1.05)}}';document.head.appendChild(st);
 setTimeout(()=>{check().then(paint)},2500);
+try{if(canOff)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.kk==='updated'&&e.data.v&&e.data.v!==mine){latest=e.data.v;paint()}})}catch(e){}
 }catch(e){try{console.warn('fixes update',e)}catch(_){}}})();
 
 /* ---------- intro screen ---------- */
