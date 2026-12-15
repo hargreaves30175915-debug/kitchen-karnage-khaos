@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 16:46"</script>
+<script>window.KK_BUILD="15 Dec 16:58"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -170,7 +170,7 @@ const STAFF=[
  {id:'pat',name:'Sally',role:'KP',rv:{},f:{fat:.7,jaw:.07,cheek:.5,nose:.3,belly:.7,headW:.03},look:{skin:'#b58460',hc:'#231f1c',top:'shirt',tc:'#1d2433',w:1.06,eye:'#3a2618'},sp:'burst',shot:'sponge',hp:115,spd:4.8},
  {id:'tatiana',name:'Tatiana',role:'Restaurant manager',rv:{hair:'bun',hoops:1},f:{jaw:-.07,nose:-.2,chin:-.3,cheek:.6},look:{skin:'#d6a88e',hc:'#2a1e18',top:'shirt',lips:1,h:.92,w:.92,fem:1,eye:'#3a2618'},sp:'comp',shot:'bottle',dmg:21,spd:5.7,hp:100},
  {id:'alex',name:'Alex',role:'Front of house',rv:{},f:{jaw:.03,nose:.15,chin:.4},look:{skin:'#c9987a',hc:'#1f1814',beard:'tache',bc:'#1f1814',top:'shirt',eye:'#3a2618'},sp:'comp',shot:'bottle',dmg:21},
- {id:'archie',name:'Archie',role:'Wine boy',rv:{recede:1},f:{headW:.24,jaw:-.16,cheek:-.3,fat:0,nose:.75,len:.013,chin:-.7},look:{skin:'#dcb09c',hc:'#2b1f18',top:'shirt',eye:'#5a3d28',h:1.13},sp:'comp',shot:'bottle',dmg:21,spd:5.9,hp:95},
+ {id:'archie',name:'Archie',role:'Wine boy',rv:{recede:1},f:{headW:.2,jaw:-.1,cheek:.05,fat:.05,nose:.4,len:.008,chin:-.25,eyeS:-.065,eyeD:.18,lipF:.26,noseW:.015,browT:.43,browH:.13,ear:.14},look:{skin:'#d6a197',hc:'#342725',tc:'#f4f3ee',top:'shirt',legs:'#21212a',eye:'#493731',w:1.025,h:1.13},sp:'comp',shot:'bottle',dmg:21,spd:5.9,hp:95},
  {id:'justin',name:'Justin',role:'Front of house',rv:{hair:'bun'},f:{jaw:-.06,nose:-.15,chin:-.2,len:.003,cheek:.2},look:{skin:'#dcb29c',hc:'#c8a468',top:'shirt',fem:1,h:.95,w:.93,eye:'#4a6a8a'},sp:'comp',shot:'bottle',dmg:21,spd:5.6,hp:100},
  {id:'fatdom',name:'Fat Dom',role:'Head chef, the early years',rv:{},f:{fat:.34,belly:1.14,cheek:.42,jaw:-.035,headW:.015,chin:.48,nose:.09,eyeS:-.055,eyeD:.38,browT:.88,browH:-.42,noseW:.12,cheekH:.2,ue:.33,age:.19},look:{skin:'#d0a091',hc:'#604a3e',beard:'full',bc:'#774730',top:'whites',tc:'#f4f3ee',apron:'#51513c',eye:'#41484c',w:1.095},sp:'spin',hp:170,spd:4.3,shot:'pan',dmg:26}
 ];
@@ -975,7 +975,7 @@ function buildReal(spec,opt={}){
  const bd=BEARD[L.beard]||[0,0,0,0];
  const sleeve=['shirt','long','jumper','suit'].includes(L.top);const topC=L.tc||TOPREAL[L.top]||'#f2f1ec';
  const U={uSkinMul:{value:new THREE.Vector3(sk.r/ds.r,sk.g/ds.g,sk.b/ds.b)},uSkinRef:{value:ds},
-  uHair:{value:new THREE.Color(L.hc||'#2e2521')},uHairV:{value:new THREE.Vector4(self||R.keepHair?0:1,R.bald?1:0,R.patch?1:0,R.recede?1:0)},uEyeX:{value:new THREE.Vector2(spec.id==="fatdom"?1:0,0)},
+  uHair:{value:new THREE.Color(L.hc||'#2e2521')},uHairV:{value:new THREE.Vector4(self||R.keepHair?0:1,R.bald?1:0,R.patch?1:0,R.recede?1:0)},uEyeX:{value:new THREE.Vector2(spec.id==="fatdom"?1:0,spec.id==="archie"?1:0)},
   uBeard:{value:new THREE.Vector4(bd[0],bd[1],self?0:bd[2],0)},uBeardCol:{value:new THREE.Color(L.bc||L.hc||'#2e2521')},
   uClean:{value:(L.beard||self)?0:1},uLip:{value:(()=>{const c=new THREE.Color(L.lips?'#a3323f':'#b56a66');return new THREE.Vector4(c.r,c.g,c.b,L.lips?.85:L.fem?.45:0)})()},
   uM:{value:new THREE.Vector4(F.headW||0,F.jaw||0,F.len||0,F.nose||0)},uN:{value:new THREE.Vector4(F.cheek||0,F.chin||0,F.fat||0,self?0:bd[3])},
