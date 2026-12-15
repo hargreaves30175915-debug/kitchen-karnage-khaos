@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 10:38"</script>
+<script>window.KK_BUILD="15 Dec 10:41"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -3827,7 +3827,7 @@ const add=[
  {id:'louis',name:'Louis',role:'Demi CDP',rv:{hair:'short'},f:{jaw:.07,cheek:.25,nose:.1,muscle:1},look:{skin:'#dcae98',hc:'#b4562a',beard:'short',bc:'#b95a2c',top:'whites',apron:'#6e6146',eye:'#6a6a55'},sp:'spin',hp:125,spd:5.2,shot:'roll',dmg:21},
  {id:'bkatie',name:'Katy',role:'Breakfast chef',rv:{hair:'bun'},f:{jaw:-.08,nose:-.2,chin:-.4,cheek:.6},look:{skin:'#dcb09a',hc:'#6b4a32',top:'whites',apron:'#6e6146',h:.74,w:.9,fem:1,eye:'#5a3d28'},sp:'flour',hp:95,spd:6.1,shot:'sausage',dmg:17},
  {id:'adam',name:'Adam',role:'Sous chef',rv:{glasses:'tort'},f:{headW:.04,jaw:.1,cheek:.55,fat:.5,nose:.15},look:{skin:'#c9997c',hc:'#3b3531',beard:'full',bc:'#3f3935',top:'black',apron:'#2c2c30',w:1.08,eye:'#4a3526'},sp:'shout',hp:130,spd:5,shot:'roll',dmg:21},
- {id:'russ',name:'Russ',role:'Breakfast supervisor',rv:{glasses:'aviator'},f:{headW:.03,jaw:.06,cheek:.5,fat:.45,nose:.1},look:{skin:'#e2b196',hc:'#8a6c4e',beard:'full',bc:'#a39a90',top:'jumper',tc:'#1b2440',legs:'#181d2e',w:1.08,h:.95,eye:'#5a4a3a'},sp:'comp',hp:120,spd:5,shot:'omelette',dmg:19}];
+ {id:'russ',name:'Russ',role:'Breakfast supervisor',rv:{glasses:'aviator'},f:{headW:.03,jaw:.06,cheek:.5,fat:.45,nose:.1},look:{skin:'#e2b196',hc:'#b5551f',beard:'full',bc:'#c0652a',top:'jumper',tc:'#1b2440',legs:'#181d2e',w:1.08,h:.95,eye:'#5a4a3a'},sp:'comp',hp:120,spd:5,shot:'omelette',dmg:19}];
 const S=KB.STAFF,at=Math.max(0,S.findIndex(s=>s.id==='fatdom'));
 for(const a of add)if(!S.some(s=>s.id===a.id))S.splice(at<0?S.length:S.findIndex(s=>s.id==='fatdom'),0,a);
 KB.on('ready',AV=>{try{if(!AV)KB.makeThumbs(add,s=>KB.buildPerson(s.look))}catch(e){}});
