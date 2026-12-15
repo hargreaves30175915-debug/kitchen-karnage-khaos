@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="14 Dec 20:44"</script>
+<script>window.KK_BUILD="15 Dec 00:02"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -3999,20 +3999,26 @@ try{const U=KB.game.UPG,set=(id,max)=>{const u=U.find(x=>x.id===id);if(u)u.max=m
  {id:'thorns',n:'Hot plates',d:'Customers who hit the team get burnt back',c:80,max:4,f:()=>{}},
  {id:'snack',n:'Staff snacks',d:'Every customer you see off heals you a little',c:70,max:5,f:()=>{}},
  {id:'interest',n:'Tip jar',d:'Unspent service charge grows 10% every round',c:120,max:3,f:()=>{}},
+ {id:'otd',n:'Protein shakes',d:'Endless. The whole team hits 8% harder every time you buy it',c:120,f:()=>{}},
+ {id:'oth',n:'Double shifts',d:'Endless. Everyone on the team gets 8% more health every time',c:110,f:()=>{for(const s of KB.G.staff){const a=Math.round(s.max*.08);s.max+=a;s.hp=Math.min(s.max,s.hp+a)}}},
+ {id:'otc',n:'Loyalty cards',d:'Endless. 10% more service charge from every customer, every time',c:130,f:()=>{}},
  {id:'crew',n:'Agency chef',d:'One more of the team joins the fight',c:150,max:4,f:()=>{const G=KB.G,have=new Set(G.staff.map(s=>s.s.id)),pool=KB.STAFF.filter(s=>!have.has(s.id)&&s.id!=='fatdom');if(!pool.length)return;const s=pool[Math.floor(Math.random()*pool.length)],C=G.ctrl;G.staff.push(KB.mkStaff(s,C.x-1,C.z+1,true));KB.renderTeam()}});
 }catch(e){try{console.warn('fixes shop items',e)}catch(_){}}
 let inThorn=false;
 KB.wrap('hurt',o=>function(t,amt,src,quiet){try{const G=KB.G;if(G&&t&&amt>0){
   if(t.team==='staff'&&!G.mpGuest){const a=lv('armour');if(a)amt=amt*(1-.08*a);const th=lv('thorns');if(th&&!inThorn&&!t.down){const f=G.foes.find(q=>!q.dead&&Math.hypot(q.x-t.x,q.z-t.z)<q.r+t.r+.9);if(f){inThorn=true;try{o.call(this,f,6*th,t,true)}finally{inThorn=false}}}}
-  else if(t.team==='foe'&&src===G.ctrl&&!inThorn){const c=lv('crit');if(c&&Math.random()<.08+.05*c){amt*=3;try{KB.txt('Crit!',t.x,t.z,'#ff5a3a',2.9,true)}catch(_){}}}}}catch(e){}
+  else if(t.team==='foe'&&src&&src.team==='staff'){const o2=lv('otd');if(o2)amt*=1+.08*o2}
+  if(t.team==='foe'&&src===G.ctrl&&!inThorn){const c=lv('crit');if(c&&Math.random()<.08+.05*c){amt*=3;try{KB.txt('Crit!',t.x,t.z,'#ff5a3a',2.9,true)}catch(_){}}}}}catch(e){}
  return o.call(this,t,amt,src,quiet)});
-KB.wrap('killFoe',o=>function(f){const S0=GS(),c0=S0?S0.coins:0,e0=S0?S0.earned:0;const r=o.apply(this,arguments);try{if(f&&f.insta&&S0){S0.coins=c0+1;S0.earned=e0+1}const G=KB.G,C=G&&G.ctrl,k=lv('snack');if(k&&C&&!C.down)C.hp=Math.min(C.max,C.hp+2.5*k);
+KB.wrap('killFoe',o=>function(f){const S0=GS(),c0=S0?S0.coins:0,e0=S0?S0.earned:0;const r=o.apply(this,arguments);try{if(f&&f.insta&&S0){S0.coins=c0+1;S0.earned=e0+1}const G=KB.G,C=G&&G.ctrl,k=lv('snack'),W0=G&&G.swarm,M0=W0&&W0.mut;
+  if(S0&&W0&&f&&!f.insta){const got=S0.coins-c0,mult=(1+.1*lv('otc'))*(1+.06*Math.max(0,(W0.round||0)-10))*(M0&&M0.coin||1),ex=Math.round(got*(mult-1));if(ex>0){S0.coins+=ex;S0.earned+=ex}}
+  if(k&&C&&!C.down&&!(M0&&M0.noheal))C.hp=Math.min(C.max,C.hp+2.5*k);
   if(f&&f.elite){const S=GS();if(S){S.coins+=25;S.earned+=25}try{KB.txt('+£25',f.x,f.z,'#e0ae2e',3,true);if(Math.random()<.5&&KB.game.spawnItem)KB.game.spawnItem(null,f.x,f.z)}catch(_){}}}catch(e){}return r});
 KB.wrap('mkFoe',o=>function(){const f=o.apply(this,arguments);try{const k=lv('singe');if(k&&f&&!f.boss&&!(window.fixesMP&&window.fixesMP.vis)){f.max=Math.round(f.max*(1-.08*k));f.hp=f.max}}catch(e){}return f});
 let auraT=0;
 KB.on('tick',dt=>{try{const G=KB.G;if(!G)return;const au=lv('aura'),C=G.ctrl;
  if(au&&C&&!C.down){auraT-=dt;if(auraT<=0){auraT=.4;inThorn=true;try{for(const f of G.foes.slice())if(!f.dead&&Math.hypot(f.x-C.x,f.z-C.z)<2.3+f.r)KB.hurt(f,7*au,C,true)}finally{inThorn=false}}}
- if(G.mpGuest)return;const r=lv('regen'),v=lv('revive');if(!r&&!v)return;for(const s of G.staff){if(s.down>0){if(v)s.down-=dt*v*.9}else if(r&&s.hp<s.max)s.hp=Math.min(s.max,s.hp+dt*r*2.2)}}catch(e){}});
+ if(G.mpGuest)return;const r=(G.swarm&&G.swarm.mut&&G.swarm.mut.noheal&&G.swarm.phase==='fight')?0:lv('regen'),v=lv('revive');if(!r&&!v)return;for(const s of G.staff){if(s.down>0){if(v)s.down-=dt*v*.9}else if(r&&s.hp<s.max)s.hp=Math.min(s.max,s.hp+dt*r*2.2)}}catch(e){}});
 /* the shop: buy as much as you can afford between rounds */
 const price=u=>{const S=GS(),l=(S&&S.lv[u.id])||0;return Math.round(u.c*2.5*Math.pow(u.max?1.65:1.3,l)/5)*5};
 const MINE={wmelee:1,wrange:1,dmg:1,rate:1,melee:1,spec:1,dash:1,crit:1,aura:1,coin:1,kit:1};
@@ -4026,7 +4032,7 @@ function shop(open){let el=document.getElementById('fx-shop');const G=KB.G,W=G&&
    else if(u.max){pips='<div class="fxp" aria-label="Level '+l+' of '+u.max+'">'+Array.from({length:u.max},(_,k)=>'<span'+(k<l?' class="on"':'')+'></span>').join('')+'</div>'}
    else pips='<i>'+(l?'Bought '+l+' times':'Buy any time')+'</i>';
    return '<button type="button" class="fxc'+(no?' no':'')+(full?' full':'')+'" data-fxb="'+i+'"'+(no?' disabled':'')+'><span class="ic">'+(u.tiers?u.tiers[Math.min(u.tiers.length-1,l+(full?0:1))].i:(ICON[u.id]||'⭐'))+'</span><b>'+u.n+'</b><span class="pr">'+(full?'Maxed':'£'+c)+'</span><small>'+u.d+'</small>'+pips+'</button>'};
- const SECT=[['Weapons',['wmelee','wrange','kit']],['You',['dmg','rate','melee','spec','dash','hp','crit','aura','snack']],['The team',['teamhp','armour','regen','revive','thorns','heal']],['The house',['coin','interest','singe']]];
+ const SECT=[['Weapons',['wmelee','wrange','kit']],['You',['dmg','rate','melee','spec','dash','hp','crit','aura','snack']],['The team',['teamhp','armour','regen','revive','thorns','heal']],['The house',['coin','interest','singe']],['Overtime · never runs out',['otd','oth','otc']]];
  const used={};let body='',hire='';for(const [name,ids] of SECT){const cs=ids.map(id=>{const i=U.findIndex(u=>u.id===id);if(i<0||(guest&&!MINE[id]))return '';used[id]=1;return card(U[i],i)}).join('');if(cs)body+='<h4>'+name+'</h4><div class="fxg'+(name==='Weapons'?' wide':'')+'">'+cs+'</div>'}
  if(!guest){const have=new Set(G.staff.map(q=>q.s.id)),hp=hirePrice(W),full=G.staff.filter(q=>!q.puppet).length>=MAXTEAM;
   const hs=KB.STAFF.filter(q=>!have.has(q.id)&&q.id!=='fatdom').map(q=>{const no=full||hp>S.coins,sp=(KB.SP[q.sp]||['Special'])[0];
@@ -4039,7 +4045,7 @@ function shop(open){let el=document.getElementById('fx-shop');const G=KB.G,W=G&&
  try{const a=el.querySelector('.fxbody'),h=el.querySelector('.fxhire');if(a)a.scrollTop=st0;if(h)h.scrollLeft=sl0}catch(e){}
  try{for(const b of el.querySelectorAll('[data-fxh]')){const q=KB.STAFF.find(z=>z.id===b.dataset.fxh);if(q){b.querySelector('b').textContent=KB.nm(q);b.querySelector('small').textContent=q.role+' · '+(KB.SP[q.sp]||['Special'])[0]}}}catch(e){}}
 const MAXTEAM=8,hirePrice=W=>Math.round(90*Math.pow(1.55,W.hired||0)/5)*5;
-const ICON={dmg:'💪',rate:'⚡',hp:'❤️',heal:'🍲',spec:'⭐',melee:'💉',dash:'👟',kit:'🐟',teamhp:'🥪',armour:'🦺',regen:'🥤',revive:'🧂',coin:'💷',singe:'🔥',crit:'🎯',aura:'♨️',thorns:'🍽️',snack:'🍫',interest:'🫙',crew:'🧑‍🍳'};
+const ICON={dmg:'💪',rate:'⚡',hp:'❤️',heal:'🍲',spec:'⭐',melee:'💉',dash:'👟',kit:'🐟',teamhp:'🥪',armour:'🦺',regen:'🥤',revive:'🧂',coin:'💷',singe:'🔥',crit:'🎯',aura:'♨️',thorns:'🍽️',snack:'🍫',interest:'🫙',crew:'🧑‍🍳',otd:'🥛',oth:'⏰',otc:'💳'};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fxb],[data-fxh],#fx-next');if(!t)return;const G=KB.G,W=G&&(G.swarm||G.mpGuest),S=GS();if(!W||!W.shop||!S)return;
  if(t.dataset.fxh){if(!G.swarm)return;const q=KB.STAFF.find(z=>z.id===t.dataset.fxh),c=hirePrice(W);if(!q||c>S.coins||G.staff.some(z=>z.s.id===q.id)||G.staff.filter(z=>!z.puppet).length>=MAXTEAM)return;
   S.coins-=c;W.hired=(W.hired||0)+1;try{const C=G.ctrl,e2=KB.mkStaff(q,C.x-1.2-Math.random(),C.z+(Math.random()-.5)*3,true);e2.inv=2;G.staff.push(e2);KB.renderTeam();KB.sfx('sp')}catch(err){try{console.warn('fixes hire',err)}catch(_){}}shop(true);return}
@@ -4078,7 +4084,10 @@ try{const st=document.createElement('style');st.textContent=`
 #fx-shop #fx-next{background:linear-gradient(180deg,#d7202c,#8e0d12);border:2px solid #000;border-radius:6px 14px 6px 14px;box-shadow:3px 3px 0 #000;font:400 20px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
 #fx-shop .fxc{border-radius:5px 12px 5px 12px}#fx-shop .fxc:not(.no):hover{border-color:#ffb703;box-shadow:0 0 14px #c1121f88}`;document.head.appendChild(st)}catch(e){}
 /* rounds */
-const size=n=>14+18*(n-1);
+const size=n=>n<=10?14+18*(n-1):176+6*(n-10);
+const late=n=>Math.max(0,n-10);
+const MUT=[{n:'Hangry',d:'they are fast',sp:1.35},{n:'Thick skinned',d:'tough, but they tip double',hp:1.7,coin:2},{n:'Glass cannons',d:'they hit twice as hard and break easily',dps:2,hp:.55},{n:'No staff meal',d:'no healing this round',noheal:1},{n:'Big tippers',d:'half as many again, double tips',count:1.5,coin:2},{n:'Regulars',d:'most of them are elite',elite:.55,coin:1.5},{n:'Lock-in',d:'fast, angry and hitting hard',sp:1.2,dps:1.5,coin:1.6},{n:'Bank holiday',d:'twice the crowd, half the health',count:2,hp:.5}];
+const RANK=[[5,'Commis'],[10,'Chef de partie'],[15,'Senior CDP'],[20,'Sous chef'],[30,'Head chef'],[40,'Executive chef'],[50,'Kitchen legend'],[75,'Karnage god']];
 const capMax=()=>small?80:140,capFloor=n=>Math.min(capMax(),34+8*n);
 const THEME={3:['Stag do',['stag','drunk','drunk']],4:['Influencer flash mob','influ'],6:['Complaints department','complain'],7:['Stag do: the sequel',['stag','drunk','drunk']],8:['Coach party','walkin'],9:['Influencer convention','influ']};
 const theme=n=>n%5===0||n%5===4?null:(THEME[n]||(n>10&&n%2?[['Stag do',['stag','drunk','drunk']],['Influencer flash mob','influ'],['Complaints department','complain'],['Coach party','walkin']][(n>>1)%4]:null));
@@ -4105,9 +4114,9 @@ KB.on('frame',dt=>{if(dt>0)fps+=(Math.min(120,1/dt)-fps)*.05});
 KB.wrap('modeTick',o=>function(dt){const G=KB.G,W=G&&G.swarm;if(!W||G.over)return o.apply(this,arguments);
  if(G.shake>0)G.shake-=dt;G.breather=0;W.capT+=dt;
  if(W.capT>2){W.capT=0;const top=G.mpHost?(small?36:55):capMax(),fl0=Math.min(top,capFloor(Math.max(1,W.round))),fl=fps<18?Math.max(small?20:28,Math.round(fl0*.6)):fl0;if(fps>40)W.cap=Math.min(top,W.cap+8);else if(fps<16)W.cap=Math.max(fl,W.cap-6);if(W.cap<fl)W.cap=fl}
- if(W.phase==='rest'){W.rest-=dt;if(W.rest<=0){W.round++;const n=W.round;G.wave=n;W.insta=n%5===4;W.left=W.insta?500:size(n);W.total=W.left;W.extra=n%5===0?3*(n/5):0;W.total+=W.extra;W.phase='fight';W.t=0;W.th=theme(n);W.boss=n%5===0;
+ if(W.phase==='rest'){W.rest-=dt;if(W.rest<=0){W.round++;const n=W.round;G.wave=n;W.insta=n%5===4;W.mut=(n>=11&&!W.insta&&n%5!==0)?MUT[Math.floor(Math.random()*MUT.length)]:null;W.left=W.insta?500:Math.round(size(n)*(W.mut&&W.mut.count||1));W.total=W.left;W.extra=n%5===0?3*(n/5):0;W.total+=W.extra;W.phase='fight';W.t=0;W.th=theme(n);W.boss=n%5===0;W.bosses=n%5===0?Math.min(4,1+Math.floor(n/15)):0;
    const S=GS(),it=lv('interest');if(S&&it&&n>1){const g=Math.min(400*it,Math.round(S.coins*.1*it));if(g>0){S.coins+=g;S.earned+=g;try{KB.txt('Tip jar +£'+g,G.ctrl.x,G.ctrl.z,'#e0ae2e',3,true)}catch(_){}}}
-   KB.banner(W.insta?'Breakfast service: everyone at once!':W.boss?'Round '+n+': boss night':W.th?'Round '+n+': '+W.th[0]:'Round '+n,2.4)}return}
+   KB.banner(W.insta?'Breakfast service: everyone at once!':W.boss?'Round '+n+': boss night'+(W.bosses>1?' ×'+W.bosses:''):W.mut?'Round '+n+': '+W.mut.n+', '+W.mut.d:W.th?'Round '+n+': '+W.th[0]:'Round '+n,W.mut?3.4:2.4)}return}
  if(W.phase==='clear'){W.rest-=dt;if(W.rest<=0){W.phase='shop';shop(true)}return}
  if(W.phase==='shop')return;
  W.t-=dt;const n=W.round;
@@ -4117,14 +4126,14 @@ KB.wrap('modeTick',o=>function(dt){const G=KB.G,W=G&&G.swarm;if(!W||G.over)retur
   if(W.insta)k=['walkin','influ','stag','walkin'][Math.floor(Math.random()*4)];
   if(W.th&&k!=='critic'&&Math.random()<.8){const tt=W.th[1];k=Array.isArray(tt)?tt[Math.floor(Math.random()*tt.length)]:tt;if(!KB.FOE[k])k='stag'}
   const dr=Math.random(),door=n<3?(dr<.7?'front':'service'):dr<.45?'front':dr<.7?'service':dr<.85?'back':'staffdoor';
-  const f=KB.mkFoe(k,door);f.hp=f.max=Math.round(f.max*.7*(1+.12*(n-1)));f.dps*=1+.07*(n-1);f.sp*=Math.min(1.5,1+.03*(n-1));f.z+=(Math.random()-.5)*1.6;W.spawned++;
+  const f=KB.mkFoe(k,door),L=late(n),M=W.mut||{};f.hp=f.max=Math.max(1,Math.round(f.max*.7*(1+.12*(n-1))*Math.pow(1.09,L)*(M.hp||1)));f.dps*=(1+.07*(n-1))*Math.pow(1.045,L)*(M.dps||1);f.sp*=Math.min(1.7,1+.03*(n-1))*(M.sp||1);f.z+=(Math.random()-.5)*1.6;W.spawned++;
   if(W.insta){f.insta=1;f.hp=f.max=1;f.dps*=.35;f.sp*=1.25}
-  else if(n>=2&&k!=='critic'&&Math.random()<Math.min(.14,.03+.01*n)){f.elite=1;f.hp=f.max=f.max*3.2;f.dps*=1.5;f.r*=1.25;try{f.m.scale.multiplyScalar(1.3)}catch(_){}}
+  else if(n>=2&&k!=='critic'&&Math.random()<(M.elite||Math.min(.3,.03+.01*n))){f.elite=1;f.hp=f.max=f.max*3.2;f.dps*=1.5;f.r*=1.25;try{f.m.scale.multiplyScalar(1.3)}catch(_){}}
   if(G.foes.length>30){try{f.m.traverse(o=>{if(o.isMesh)o.castShadow=false})}catch(_){}}
-  if(W.boss&&W.spawned>=Math.min(12,W.total)){W.boss=false;try{const L=KB.BOSS,b=L[(n/5-1)%L.length],bb=Object.assign({},b,{hp:Math.round(b.hp*(1+.6*(n/5-1)))});const B=KB.mkFoe(bb.t,'front',bb);B.name=bb.n;KB.banner(bb.n,2.4);KB.txt(bb.line,B.x-2,B.z,'#fff',3.6,true)}catch(e){try{console.warn('fixes swarm boss',e)}catch(_){}}}}
+  if(W.boss&&W.spawned>=Math.min(12,W.total)){W.boss=false;try{const BL=KB.BOSS,doors=['front','service','back','staffdoor'];for(let bi=0;bi<(W.bosses||1);bi++){const b=BL[(n/5-1+bi)%BL.length],bb=Object.assign({},b,{hp:Math.round(b.hp*(1+.6*(n/5-1))*Math.pow(1.09,late(n)))});const B=KB.mkFoe(bb.t,doors[bi%4],bb);B.name=bb.n;B.dps*=Math.pow(1.045,late(n));if(!bi){KB.banner(bb.n+((W.bosses||1)>1?' and friends':''),2.4);KB.txt(bb.line,B.x-2,B.z,'#fff',3.6,true)}}}catch(e){try{console.warn('fixes swarm boss',e)}catch(_){}}}}
  if(W.left+W.extra<=0&&!G.foes.length){const bonus=20+5*n,S=GS();if(S){S.coins+=bonus;S.earned+=bonus}W.cleared=n;W.phase='clear';W.rest=1.8;
   for(const s of G.staff)if(s.down>0&&s!==G.ctrl){s.down=0;s.hp=s.max*.6}
-  KB.banner('Round '+n+' cleared. Bonus £'+bonus,1.8)}});
+  const rk=RANK.find(q=>q[0]===n);if(rk){const pz=n*20,S2=GS();if(S2){S2.coins+=pz;S2.earned+=pz}W.rank=rk[1];KB.banner('Round '+n+' cleared. You made '+rk[1]+'! Bonus £'+(bonus+pz),3)}else KB.banner('Round '+n+' cleared. Bonus £'+bonus,1.8)}});
 KB.wrap('endGame',o=>function(win){const G=KB.G;
  try{if(G&&(G.swarm||G.mpHost)&&!win&&!G.over){const up=G.staff.filter(s=>!s.down&&!s.modesP2&&s!==G.ctrl),alt=G.swarm?up.filter(s=>!s.puppet).sort((a,b)=>b.hp-a.hp)[0]:null;
   if(alt){G.ctrl.ai=true;alt.ai=false;G.ctrl=alt;KB.banner('You are now '+KB.nm(alt.s),1.6);return}
