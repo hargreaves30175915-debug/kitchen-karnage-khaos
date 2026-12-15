@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 17:45"</script>
+<script>window.KK_BUILD="15 Dec 17:54"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -5508,6 +5508,13 @@ const st=document.createElement('style');st.textContent=`
 @media (max-height:620px){#kb-intro .fxi-ic{transform:scale(.7);margin:-30px 0}#kb-intro .fxi-t{margin-bottom:20px}}`;document.head.appendChild(st);
 KB.on('ready',show);setTimeout(()=>{try{if(!shown&&KB.$('mw')&&KB.$('mw').querySelector('.modes'))show()}catch(e){}},1500);
 }catch(e){try{console.warn('fixes intro',e)}catch(_){}}})();
+
+/* ---------- safety net: if the game drew its menu before these add-ons had loaded, draw it again ---------- */
+(function(){'use strict';try{
+const KB=window.KB;if(!KB)return;
+const fix=()=>{try{const m=KB.$('mw'),menu=KB.$('menu');if(!m||!menu||menu.hidden)return;if(KB.G&&!KB.G.over)return;if(m.querySelector('.modes [data-m]')&&!document.getElementById('fixes-swarm'))KB.title()}catch(e){}};
+fix();for(const t of[300,1000,2500,6000,12000])setTimeout(fix,t);KB.on('ready',()=>setTimeout(fix,50));
+}catch(e){try{console.warn('fixes safety net',e)}catch(_){}}})();
 
 </script>
 </body>
