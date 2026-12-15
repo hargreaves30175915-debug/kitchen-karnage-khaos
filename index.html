@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 12:00"</script>
+<script>window.KK_BUILD="15 Dec 12:57"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -149,7 +149,7 @@ const STAFF=[
  {id:'joe',name:'Joe',role:'Junior sous',rv:{},f:{headW:.03,jaw:.06,cheek:.6,fat:.3,nose:.1},look:{skin:'#cfa088',hc:'#2c211b',beard:'short',bc:'#2c211b',top:'whites',apron:'#556040',eye:'#5a3d28'},sp:'spin'},
  {id:'sylvester',name:'Sylvester',role:'Sous chef',rv:{},f:{len:.006,jaw:-.03,nose:.2,chin:.5,forehead:1},look:{skin:'#d3a48e',hc:'#7a5c40',beard:'stubble',bc:'#7a5c40',top:'whites',apron:'#6b5236',eye:'#5a7088'},sp:'burst'},
  {id:'clinton',name:'Clinton',role:'Senior CDP',rv:{},f:{headW:.06,jaw:.13,fat:1.1,cheek:.9,belly:1.1},look:{skin:'#c99a80',hc:'#241c18',beard:'full',bc:'#241c18',top:'whites',apron:'#4a4a4c',w:1.16,h:1.06,eye:'#5a3d28'},sp:'spin',hp:150,spd:4.6,shot:'pan',dmg:23,big:1},
- {id:'will',name:'Will',role:'Demi CDP',rv:{hat:'durag'},f:{jaw:.08,nose:.25,cheek:.2,muscle:1.7},look:{skin:'#9a6a48',hc:'#17120f',beard:'full',bc:'#17120f',top:'long',apron:'#556040',w:1.1,eye:'#3a2618'},sp:'burst',shot:'skewer',dmg:22},
+ {id:'will',name:'Will',role:'Demi CDP',rv:{hat:'durag'},prop:{head:.72,legs:.6},f:{jaw:.08,nose:.25,cheek:.2,muscle:2.3},look:{skin:'#9a6a48',hc:'#17120f',beard:'full',bc:'#17120f',top:'long',apron:'#556040',w:1.24,eye:'#3a2618'},sp:'burst',shot:'skewer',dmg:22},
  {id:'tatti',name:'Tatti',role:'Senior CDP',rv:{hat:'cap'},f:{nose:.25,cheek:.4,jaw:.02,len:.002},look:{skin:'#74502f',hc:'#1c1714',beard:'full',bc:'#c9c9c4',top:'black',apron:'#4a4a4c',eye:'#2e1e12'},sp:'shout'},
  {id:'farid',name:'Farid',role:'Pastry chef',rv:{patch:1,glasses:'aviator'},f:{len:.005,nose:.35,jaw:-.02,chin:.3},look:{skin:'#cda488',hc:'#7d7a76',beard:'stubble',bc:'#8a8782',top:'black',apron:'#556040',eye:'#4a3524'},sp:'flour',shot:'flour',dmg:15},
  {id:'katie',name:'Katie',role:'Pastry chef',rv:{hair:'bob',glasses:'tort'},f:{jaw:-.09,nose:-.25,chin:-.5,cheek:.5,headW:-.01},look:{skin:'#dcb09a',hc:'#9a7350',top:'whites',apron:'#3c3c40',h:.92,w:.92,fem:1,eye:'#5a6a4a'},sp:'flour',shot:'flour',dmg:15},
@@ -715,7 +715,7 @@ function buildReal(spec,opt={}){
  headDetails(hs,{skin:L.skin,hc:L.hc,bc:L.bc,hair:R.hair||null,hat:R.hat,glasses:R.glasses,hoops:R.hoops},true);
  const bel=F.belly||0;
  if(L.apron){const am=new THREE.MeshStandardMaterial({color:L.apron,roughness:.95,side:2});
-  const ap=modelFrame(B.Hips,new THREE.Vector3(0,A.H*.52,0));const r1=new THREE.Group();r1.rotation.y=-Math.PI/2;ap.add(r1);
+  const ap=modelFrame(B.Hips,new THREE.Vector3(0,A.H*.52,0));const r1=new THREE.Group();r1.rotation.y=-Math.PI/2;ap.add(r1);if(!OWN&&spec.prop&&spec.prop.legs)r1.scale.y=spec.prop.legs*.62;
   const sk2=mk(arc(.2,.24,.68,Math.PI/2-1.1,2.2),am,0,-.3,0,r1);sk2.scale.set(.82+bel*.2,1,1.08);
   const bp=modelFrame(B.Spine2,new THREE.Vector3(0,A.H*.66,0));const r2=new THREE.Group();r2.rotation.y=-Math.PI/2;bp.add(r2);
   const bib=mk(arc(.19,.2,.36,Math.PI/2-.55,1.1),am,0,0,0,r2);bib.scale.set(.86+bel*.34,1,1.12);
@@ -725,6 +725,7 @@ function buildReal(spec,opt={}){
  const flour=new THREE.Mesh(sph(.45),new THREE.MeshStandardMaterial({color:'#fff',transparent:true,opacity:.45,roughness:1}));flour.position.y=1;flour.visible=false;
  const g=new THREE.Group(),inner=new THREE.Group();inner.scale.set(w,h,w);g.add(inner);inner.add(flour);
  const rg=new THREE.Group();rg.rotation.y=Math.PI/2;const k=1.8/A.H;o.scale.setScalar(k);rg.add(o);inner.add(rg);
+ const PR=OWN?null:spec.prop;if(PR){try{if(PR.head&&B.Head)B.Head.scale.multiplyScalar(PR.head);if(PR.legs){for(const b of[B.LeftUpLeg,B.RightUpLeg])if(b)b.scale.multiplyScalar(PR.legs);if(B.Hips){const y=B.Hips.position.y*(1-.93*(1-PR.legs));B.Hips.position.y=y;B.Hips.userData.y0=y}}}catch(e){}}
  g.userData={rig:B,inner,body:outfit,h,mouth:new THREE.Object3D(),flour,head:hs,handL,handR};
  return g;
 }
@@ -772,7 +773,7 @@ function makeThumbs(list,build){
  const ts=new THREE.Scene();const tpm=new THREE.PMREMGenerator(tr);ts.environment=tpm.fromScene(new THREE.RoomEnvironment(),.04).texture;
  ts.add(new THREE.HemisphereLight('#fff6e8','#3a4a40',.35));const dl=new THREE.DirectionalLight('#fff4e6',1.6);dl.position.set(2,3,4);ts.add(dl);
  const tc=new THREE.PerspectiveCamera(28,280/350,.1,20);tc.position.set(.2,1.68,1.12);tc.lookAt(0,1.6,0);
- for(const s of list){const p=build(s);if(s.look.h)p.position.y=(1-s.look.h)*1.66;if(p.userData.rig)rigPose(p.userData,0,0);else{addPan(p);p.userData.elbows.forEach(e=>e.rotation.z=.3)}p.rotation.y=-Math.PI/2+.4;ts.add(p);tr.render(ts,tc);THUMB[s.id]=tr.domElement.toDataURL();ts.remove(p)}
+ for(const s of list){const p=build(s);if(s.look.h)p.position.y=(1-s.look.h)*1.66;if(p.userData.rig)rigPose(p.userData,0,0);else{addPan(p);p.userData.elbows.forEach(e=>e.rotation.z=.3)}p.rotation.y=-Math.PI/2+.4;try{if(p.userData.head&&p.userData.rig){p.updateMatrixWorld(true);const hy=p.userData.head.getWorldPosition(new THREE.Vector3()).y-p.position.y;if(s.prop){if(THUMB.__hy!=null)p.position.y+=THUMB.__hy-hy*(s.look.h||1)/(s.look.h||1)}else if(THUMB.__hy==null&&!s.look.h)THUMB.__hy=hy}}catch(e){}ts.add(p);tr.render(ts,tc);THUMB[s.id]=tr.domElement.toDataURL();ts.remove(p)}
  tpm.dispose();tr.dispose();
 }
 makeThumbs(STAFF,s=>buildPerson(s.look));
