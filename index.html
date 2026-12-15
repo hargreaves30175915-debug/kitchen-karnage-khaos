@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 00:10"</script>
+<script>window.KK_BUILD="15 Dec 00:55"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -4959,19 +4959,34 @@ KB.wrap('togglePause',o=>function(){const r=o.apply(this,arguments);try{const q=
 KB.wrap('showMenu',o=>function(h){try{const G=KB.G;if(G&&G.quitRun&&typeof h==='string'&&h.indexOf('Kitchen overrun.')>=0){const n=(G.swarm&&G.swarm.cleared)||0;h=h.replace('Kitchen overrun.','Service over.').replace("They're in the walk-in eating the garnish. Regroup and go again.",'You cashed out after round '+n+'. Put your name on the board.')}}catch(e){}return o.call(this,h)});
 }catch(e){try{console.warn('fixes cash out',e)}catch(_){}}})();
 
-/* ---------- update button for the website and the home-screen app ---------- */
+/* ---------- update button and offline copy, for the website and the home-screen app ---------- */
 (function(){'use strict';try{
 const KB=window.KB;if(!KB)return;const mine=String(window.KK_BUILD||'');
 if(!mine||!/^https?:$/.test(location.protocol)||(window.claude&&claude.use))return;
-let latest='',state='idle';
+const CN='karnage-offline-v1',canOff=('serviceWorker' in navigator)&&('caches' in window)&&(location.protocol==='https:'||location.hostname==='localhost');
+let latest='',state='idle',off=(()=>{try{return localStorage.getItem('kk-offline')||''}catch(e){return ''}})(),offState=off?'done':'idle',prog='';
+if(canOff){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 const check=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{latest=String(t||'').trim();return latest}).catch(()=>'');
+const OWN=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','ash.fbx','music/menu.mp3','music/g1.mp3','music/g2.mp3','music/g3.mp3','music/g4.mp3','music/g5.mp3'];
+async function put(c,url,own){const r=await fetch(url,own===true?{cache:'reload'}:own==='cors'?{mode:'cors'}:{mode:'no-cors'});if(own===true&&!r.ok)throw new Error(url+' '+r.status);await c.put(url,r)}
+async function saveOffline(onlyPage){const c=await caches.open(CN);
+ if(onlyPage){await put(c,'./',true);await put(c,'index.html',true);return}
+ const ext=[...document.querySelectorAll('script[src],link[rel=stylesheet][href]')].map(e=>e.src||e.href).filter(u=>/^https?:/.test(u)&&new URL(u).origin!==location.origin);
+ ext.push(window.__peerSrc||'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js');
+ const fonts=[];for(const u of ext){if(/fonts\.googleapis/.test(u)){try{const t=await (await fetch(u)).text();await c.put(u,new Response(t,{headers:{'Content-Type':'text/css'}}));(t.match(/url\((https:[^)]+)\)/g)||[]).forEach(m=>fonts.push(m.slice(4,-1)))}catch(e){}}}
+ const all=OWN.map(u=>[u,true]).concat(ext.filter(u=>!/fonts\.googleapis/.test(u)).map(u=>[u,false]),[...new Set(fonts)].map(u=>[u,'cors']));
+ let n=0;for(const [u,own] of all){prog=(++n)+' of '+all.length;paint();try{await put(c,u,own)}catch(e){if(own===true)throw e}}}
 function paint(){const b=document.getElementById('kk-upd');if(!b)return;const newer=latest&&latest!==mine;
- b.textContent=state==='busy'?'Updating…':state==='check'?'Checking…':newer?'Update available · tap to update':state==='same'?'You have the latest version':state==='fail'?'Could not check. Try again':'Check for update';
- b.classList.toggle('hot',!!newer);const v=document.getElementById('kk-ver');if(v)v.textContent='Version '+mine}
+ b.textContent=state==='busy'?'Updating…':state==='check'?'Checking…':newer?'Update available · tap to update':state==='same'?'You have the latest version':state==='fail'?'Could not check (offline?)':'Check for update';
+ b.classList.toggle('hot',!!newer);const v=document.getElementById('kk-ver');if(v)v.textContent='Version '+mine+(offState==='done'?' · saved for offline play':'');
+ const o=document.getElementById('kk-off');if(o){o.hidden=!canOff;o.textContent=offState==='busy'?'Downloading '+prog+'…':offState==='done'?'Offline copy saved ✓':offState==='fail'?'Download failed. Try again':'Download for offline play (26 MB)';o.disabled=offState==='busy'}}
 function go(){if(state==='busy'||state==='check')return;state='check';paint();check().then(v=>{if(!v){state='fail';paint();return}if(v===mine){state='same';paint();return}
- state='busy';paint();const url=location.pathname+'?v='+encodeURIComponent(v);fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>{location.replace(url)})})}
-KB.wrap('title',o=>function(){const r=o.apply(this,arguments);try{const m=KB.$('mw');if(m&&!m.querySelector('#kk-upd')){const d=document.createElement('div');d.className='row';d.id='kk-updrow';d.innerHTML='<button type="button" class="btn alt" id="kk-upd"></button><span id="kk-ver"></span>';m.appendChild(d);d.querySelector('#kk-upd').addEventListener('click',go);paint()}}catch(e){}return r});
-const st=document.createElement('style');st.textContent='#kk-updrow{margin-top:6px}#menu #kk-upd{font-size:15px;padding:9px 16px}#menu #kk-upd.hot{background:linear-gradient(180deg,#ffb703,#e08a00);color:#170708;border-color:#000;text-shadow:none;animation:kkUpd 1.2s ease-in-out infinite}#kk-ver{color:#b39a95;font-size:12px;letter-spacing:.04em}@keyframes kkUpd{50%{transform:scale(1.05)}}';document.head.appendChild(st);
+ state='busy';paint();const url=location.pathname+'?v='+encodeURIComponent(v);
+ const fin=()=>{try{if(off)localStorage.setItem('kk-offline',v)}catch(e){}location.replace(url)};
+ if(off&&canOff)saveOffline(true).then(fin,fin);else fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(fin)})}
+function getOff(){if(offState==='busy')return;offState='busy';prog='';paint();saveOffline(false).then(()=>{off=mine;offState='done';try{localStorage.setItem('kk-offline',mine)}catch(e){}paint()},e=>{offState='fail';paint();try{console.warn('fixes offline',e)}catch(_){}})}
+KB.wrap('title',o=>function(){const r=o.apply(this,arguments);try{const m=KB.$('mw');if(m&&!m.querySelector('#kk-upd')){const d=document.createElement('div');d.className='row';d.id='kk-updrow';d.innerHTML='<button type="button" class="btn alt" id="kk-upd"></button><button type="button" class="btn alt" id="kk-off"></button><span id="kk-ver"></span>';m.appendChild(d);d.querySelector('#kk-upd').addEventListener('click',go);d.querySelector('#kk-off').addEventListener('click',getOff);paint()}}catch(e){}return r});
+const st=document.createElement('style');st.textContent='#kk-updrow{margin-top:6px;align-items:center}#menu #kk-upd,#menu #kk-off{font-size:15px;padding:9px 16px}#menu #kk-off:disabled{opacity:.8}#menu #kk-upd.hot{background:linear-gradient(180deg,#ffb703,#e08a00);color:#170708;border-color:#000;text-shadow:none;animation:kkUpd 1.2s ease-in-out infinite}#kk-ver{color:#b39a95;font-size:12px;letter-spacing:.04em;flex-basis:100%}@keyframes kkUpd{50%{transform:scale(1.05)}}';document.head.appendChild(st);
 setTimeout(()=>{check().then(paint)},2500);
 }catch(e){try{console.warn('fixes update',e)}catch(_){}}})();
 
@@ -5008,7 +5023,7 @@ const st=document.createElement('style');st.textContent=`
 #kb-intro .kk-w1 .fxi-j{animation:fxiJit1 1.1s steps(2,end) 1.8s infinite}
 #kb-intro .kk-w2{animation:fxiBeat .62s ease-in-out 2s infinite}#kb-intro .kk-w2 .fxi-j{animation:fxiJit2 .5s steps(2,end) 2s infinite}
 #kb-intro .kk-w3 .fxi-j{animation:fxiJit3 .6s steps(3,end) 2s infinite}
-#kb-intro .fxi-flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:#fff;opacity:0;animation:fxiFlash .28s ease-out .96s both,fxiFlashR .32s ease-out 1.5s both}
+#kb-intro .fxi-flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:#fff;opacity:0;animation:fxiFlash .28s ease-out .96s,fxiFlashR .32s ease-out 1.5s}
 #kb-intro .fxi-burst{position:absolute;left:50%;top:52%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;pointer-events:none}
 #kb-intro .fxi-burst svg{width:100%;height:100%;fill:#c1121f;opacity:0;transform-origin:center;animation:fxiBurst .5s ease-out .96s both,fxiSpin 14s linear 1.5s infinite,fxiBurstOn 2.4s ease-in-out 1.5s infinite}
 #kb-intro .kk-bg .kk-s{animation:fxiSplat .28s cubic-bezier(.2,1.8,.4,1) both}#kb-intro .kk-bg .kk-s:nth-child(1){animation-delay:.1s}#kb-intro .kk-bg .kk-s:nth-child(2){animation-delay:.3s}#kb-intro .kk-bg .kk-s:nth-child(3){animation-delay:1s}#kb-intro .kk-bg .kk-s:nth-child(4){animation-delay:.5s}#kb-intro .kk-bg .kk-s:nth-child(5){animation-delay:1.15s}#kb-intro .kk-bg .kk-s:nth-child(6){animation-delay:1.55s}#kb-intro .kk-bg .kk-s:nth-child(7){animation-delay:.7s}#kb-intro .kk-bg .kk-s:nth-child(8){animation-delay:1.6s}
