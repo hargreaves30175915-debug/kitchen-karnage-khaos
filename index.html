@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="16 Dec 07:48"</script>
+<script>window.KK_BUILD="16 Dec 10:25"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -159,7 +159,7 @@ const SP={shout:['Service!','Stuns every customer near you'],spin:['Pan spin','H
 const STAFF=[
  {id:'dom',name:'Dom',role:'Head chef',rv:{self:1},look:{skin:'#c49c8c',hc:'#5e4030',beard:'short',bc:'#6a4a34',top:'whites',apron:'#51513c'},sp:'shout',hp:120,spd:5.3,shot:'roll',dmg:20},
  {id:'joe',name:'Joe',role:'Junior sous',rv:{},f:{headW:.03,jaw:.06,cheek:.6,fat:.3,nose:.1},look:{skin:'#cfa088',hc:'#2c211b',beard:'short',bc:'#2c211b',top:'whites',apron:'#51513c',eye:'#5a3d28'},sp:'spin'},
- {id:'sylvester',name:'Sylvester',role:'Sous chef',rv:{},f:{headW:.24,len:.006,jaw:-.03,nose:.2,chin:.5,forehead:1},look:{skin:'#d3a48e',hc:'#7a5c40',beard:'stubble',bc:'#7a5c40',top:'whites',apron:'#51513c',eye:'#5a7088'},sp:'burst'},
+ {id:'sylvester',name:'Sylvester',role:'Sous chef',rv:{},prop:{head:1.2},f:{headW:.24,len:.006,jaw:-.03,nose:.2,chin:.5,forehead:1.6},look:{skin:'#d3a48e',hc:'#7a5c40',beard:'stubble',bc:'#7a5c40',top:'whites',apron:'#51513c',eye:'#5a7088'},sp:'burst'},
  {id:'clinton',name:'Clinton',role:'Senior CDP',rv:{},f:{headW:.06,jaw:.13,fat:1.1,cheek:.9,belly:1.1},look:{skin:'#c99a80',hc:'#241c18',beard:'full',bc:'#241c18',top:'whites',apron:'#51513c',w:1.16,h:1.06,eye:'#5a3d28'},sp:'spin',hp:150,spd:4.6,shot:'pan',dmg:23,big:1},
  {id:'will',name:'Will',role:'Demi CDP',rv:{hat:'durag'},prop:{head:.72,legs:.6},f:{jaw:.08,nose:.25,cheek:.2,muscle:2.3},look:{skin:'#9a6a48',hc:'#17120f',beard:'full',bc:'#17120f',top:'long',apron:'#51513c',w:1.24,eye:'#3a2618'},sp:'burst',shot:'skewer',dmg:22},
  {id:'tatti',name:'Tatti',role:'Senior CDP',rv:{hat:'cap'},f:{nose:.25,cheek:.4,jaw:.02,len:.002},look:{skin:'#74502f',hc:'#1c1714',beard:'full',bc:'#c9c9c4',top:'black',apron:'#51513c',eye:'#2e1e12'},sp:'shout'},
@@ -5315,6 +5315,13 @@ set('ivan','Mafia massacre','Opens up on the whole dining room: a long sweeping 
   const was=S&&S.spCtx;if(S)S.spCtx=1;try{KB.fire(e,dx,dz,'tomato',26*(m||1),'staff',26)}catch(_){}finally{if(S)S.spCtx=was}
   KB.burst(e.x+dx*.7,1.25,e.z+dz*.7,'#ffd23a',3,3,.4);if(i%4===0){KB.G.shake=Math.max(KB.G.shake,.12);try{KB.sfx('pan')}catch(_){}}});
  later(N*.055+.05,()=>{e.fx=Math.cos(a0);e.fz=Math.sin(a0);e.yaw=a0})});
+set('sylvester','Slab attack','Head down, full charge, and the biggest forehead in the kitchen does the rest. A super powerful headbutt: huge damage to whoever is in front, and everyone nearby is sent flying','SLAB ATTACK!',10,(e,m)=>{
+ KB.txt('SLAB ATTACK!',e.x,e.z,'#e0ae2e',3.2,true);try{KB.sfx('sp')}catch(_){}e.inv=Math.max(e.inv||0,1);
+ const fx=e.fx||1,fz=e.fz||0;for(let i=0;i<6;i++)later(.12+i*.03,()=>{if(e.down)return;e.x+=fx*.55;e.z+=fz*.55;try{KB.collide(e)}catch(_){}KB.burst(e.x,.3,e.z,'#e8dcc4',2,2,.9)});
+ later(.34,()=>{if(e.down)return;const x=e.x+fx*1.1,z=e.z+fz*1.1;e.swing=.3;KB.G.shake=.75;try{KB.sfx('smash');KB.sfx('ko')}catch(_){}
+  KB.ring(x,z,2.8,'#e0ae2e',0,'none',16);KB.ring(x,z,5.2,'#e8dcc4',0,'none',20);KB.burst(x,1.5,z,'#ffffff',14,7,1.3);KB.burst(x,1,z,'#e0ae2e',10,6,1.1);
+  around({x,z},2.8,(f,ax,az)=>{const k=f.boss?.35:1;f.kx+=ax*17*k;f.kz+=az*17*k;f.stun=Math.max(f.stun||0,f.boss?.8:1.8);KB.hurt(f,190*(m||1),e)});
+  around({x,z},5.2,(f,ax,az)=>{if(Math.hypot(f.x-x,f.z-z)<2.8+(f.r||0))return;const k=f.boss?.3:1;f.kx+=ax*9*k;f.kz+=az*9*k;f.stun=Math.max(f.stun||0,.7);KB.hurt(f,45*(m||1),e)})})});
 set('claire','Heel hammer','Off comes the stiletto. Three hammer blows into the floor, each one bigger than the last: flattened, stunned and sent flying','Heels off!',9,(e,m)=>{
  KB.txt('HEEL HAMMER!',e.x,e.z,'#d0407a',3.1,true);try{KB.sfx('sp')}catch(_){}
  for(let i=0;i<3;i++)later(i*.32,()=>{if(e.down)return;const r=2.6+i*1.3,x=e.x+(e.fx||1)*.9,z=e.z+(e.fz||0)*.9;e.swing=.25;KB.G.shake=.25+i*.15;try{KB.sfx(i===2?'smash':'hit')}catch(_){}
