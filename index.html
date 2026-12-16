@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="16 Dec 10:33"</script>
+<script>window.KK_BUILD="16 Dec 10:38"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -1119,7 +1119,16 @@ function rigPose(u,ph,m,o={}){
  if(B.LeftFoot){setB(B.LeftFoot,rot(QX,-.25*s*m));setB(B.RightFoot,rot(QX,.25*s*m))}
  let la=.55*s*m,ra=-.55*s*m,lc=-1.32+.04*br,rc=1.32-.04*br,le=-(.3+.85*m),re=.3+.85*m,tw=.12*s*m,lean=.16*m+.015*br,head=0;
  if(F){la*=.72;ra*=.72;lc-=.07;rc+=.07;le-=.14*(1-m);re+=.14*(1-m);lean*=.6}
- const hb=u.butt||0;let hbH=0;if(hb){const a=Math.abs(hb);lean+=hb>0?1.1*hb:.5*hb;hbH=hb>0?.55*hb:.15*hb;la=la*(1-a)+.95*a;ra=ra*(1-a)+.95*a;lc=lc*(1-a)-1.42*a;rc=rc*(1-a)+1.42*a;le=le*(1-a)-.2*a;re=re*(1-a)+.2*a}
+ const pz=u.pz;let hbH=0;if(pz&&pz.a>0){const k=pz.k||0,a=Math.min(1,pz.a),n=pz.n,mx=(v,g)=>v*(1-a)+g*a,jit=pz.j?Math.sin(t*70):0;
+  if(n==='butt'){lean+=k>0?1.1*k:.5*k;hbH=k>0?.55*k:.15*k;la=mx(la,.95);ra=mx(ra,.95);lc=mx(lc,-1.42);rc=mx(rc,1.42);le=mx(le,-.2);re=mx(re,.2)}
+  else if(n==='slam'){const up=Math.max(0,-k),dn=Math.max(0,k),g=-2.85*up-.8*dn-1.6*(1-up-dn);la=mx(la,g);ra=mx(ra,g);le=mx(le,-.15);re=mx(re,.15);lean+=(-.28*up+.8*dn)*a;hbH=(-.15*up+.25*dn)*a}
+  else if(n==='throw'){const bk=Math.max(0,-k),fw=Math.max(0,k);ra=mx(ra,1.1*bk-1.9*fw-.4*(1-bk-fw));re=mx(re,1.3*bk+.15*fw+.6*(1-bk-fw));la=mx(la,.4*fw-.3*bk);tw+=(-.6*bk+.55*fw)*a;lean+=(-.15*bk+.4*fw)*a}
+  else if(n==='push'){const bk=Math.max(0,-k),fw=Math.max(0,k),g=-.6*bk-1.45*fw-1*(1-bk-fw),eb=1.5*bk+.05*fw+.8*(1-bk-fw);la=mx(la,g);ra=mx(ra,g);le=mx(le,-eb);re=mx(re,eb);lean+=(-.1*bk+.5*fw)*a}
+  else if(n==='shoulder'){lean+=.75*a;tw+=.9*a;le=mx(le,-1.7);re=mx(re,1.7);la=mx(la,-.3);ra=mx(ra,-.3);hbH=.2*a}
+  else if(n==='gun'){const g=-1.42+.06*jit;la=mx(la,g);ra=mx(ra,g);le=mx(le,-.12);re=mx(re,.12);lc=mx(lc,-1.2);rc=mx(rc,1.2);lean+=(-.06+.03*jit)*a}
+  else if(n==='roar'){lc=mx(lc,-.45);rc=mx(rc,.45);la=mx(la,-.35);ra=mx(ra,-.35);le=mx(le,-.7);re=mx(re,.7);lean-=.32*a;hbH=-.3*a}
+  else if(n==='slap'){ra=mx(ra,-1.35);rc=mx(rc,1.0);re=mx(re,.15);tw+=.95*k*a;lean+=.15*a}
+  else if(n==='sprint'){lean+=.42*a;hbH=-.12*a}}
  if(o.swingL>0){const k=o.swingL;la=-(.4+2.4*Math.sin(k*Math.PI*.9));le=-.5;tw=-.7*(k-.4);lean+=.12}
  if(o.swingR>0){const k=o.swingR;ra=-(.3+2.7*Math.sin(k*Math.PI*.85));re=.25+1.2*(1-k);tw=.75*(k-.35);lean+=.1}
  if(o.attack){la=-(1.3+Math.sin(o.attack*14)*.55);ra=-(1.3+Math.cos(o.attack*14)*.55);le=-1;re=1;lean+=.18;head=Math.sin(o.attack*9)*.15}
@@ -5316,10 +5325,8 @@ set('ivan','Mafia massacre','Opens up on the whole dining room: a long sweeping 
   const was=S&&S.spCtx;if(S)S.spCtx=1;try{KB.fire(e,dx,dz,'tomato',26*(m||1),'staff',26)}catch(_){}finally{if(S)S.spCtx=was}
   KB.burst(e.x+dx*.7,1.25,e.z+dz*.7,'#ffd23a',3,3,.4);if(i%4===0){KB.G.shake=Math.max(KB.G.shake,.12);try{KB.sfx('pan')}catch(_){}}});
  later(N*.055+.05,()=>{e.fx=Math.cos(a0);e.fz=Math.sin(a0);e.yaw=a0})});
-const BUTT=[];KB.on('frame',dt=>{for(let i=BUTT.length-1;i>=0;i--){const b=BUTT[i];b.t+=dt||0;const t=b.t,u=b.e.m&&b.e.m.userData;if(!u||t>.9||b.e.down>0){if(u)u.butt=0;BUTT.splice(i,1);continue}
- u.butt=t<.12?-(t/.12):t<.3?-1+2*((t-.12)/.18):t<.62?1:Math.max(0,1-(t-.62)/.26)}});
 set('sylvester','Slab attack','Head down, full charge, and the biggest forehead in the kitchen does the rest. A super powerful headbutt: huge damage to whoever is in front, and everyone nearby is sent flying','SLAB ATTACK!',10,(e,m)=>{
- KB.txt('SLAB ATTACK!',e.x,e.z,'#e0ae2e',3.2,true);try{KB.sfx('sp')}catch(_){}e.inv=Math.max(e.inv||0,1);BUTT.push({e,t:0});
+ KB.txt('SLAB ATTACK!',e.x,e.z,'#e0ae2e',3.2,true);try{KB.sfx('sp')}catch(_){}e.inv=Math.max(e.inv||0,1);
  const fx=e.fx||1,fz=e.fz||0;for(let i=0;i<6;i++)later(.12+i*.03,()=>{if(e.down)return;e.x+=fx*.55;e.z+=fz*.55;try{KB.collide(e)}catch(_){}KB.burst(e.x,.3,e.z,'#e8dcc4',2,2,.9)});
  later(.34,()=>{if(e.down)return;const x=e.x+fx*1.1,z=e.z+fz*1.1;KB.G.shake=.75;try{KB.sfx('smash');KB.sfx('ko')}catch(_){}
   KB.ring(x,z,2.8,'#e0ae2e',0,'none',16);KB.ring(x,z,5.2,'#e8dcc4',0,'none',20);KB.burst(x,1.5,z,'#ffffff',14,7,1.3);KB.burst(x,1,z,'#e0ae2e',10,6,1.1);
@@ -5767,6 +5774,32 @@ function sweep(){for(const [m,n] of reg){let p=m,root=null;while(p){root=p;p=p.p
 KB.on('frame',dt=>{t+=dt||0;if(t>1.5){t=0;try{sweep()}catch(_){}}});
 window.fixesMem={get tracked(){return reg.size},get freed(){return freed},sweep};
 }catch(e){try{console.warn('fixes memory',e)}catch(_){}}})();
+
+/* ---------- special attack animations: every chef strikes a pose that fits their special ---------- */
+(function(){'use strict';try{
+const KB=window.KB;if(!KB)return;
+/* [pose, shape, ...timings]. strike: wind-up, swing, hold, recover. hold: seconds. cos: seconds per blow, blows. osc: seconds, swings per second */
+const ANI={sylvester:['butt','strike',.12,.18,.32,.26],claire:['slam','cos',.32,3],pat:['slam','strike',.25,.12,.3,.3],farid:['throw','strike',.15,.12,.2,.25],russ:['throw','cos',.26,3],
+ bkatie:['push','strike',.15,.12,.5,.3],justin:['push','strike',.15,.12,.5,.3],alex:['push','strike',.12,.1,.55,.3],tatiana:['shoulder','hold',.7],
+ katie:['gun','hold',1],joe:['gun','hold',.9],ivan:['gun','hold',1.25,1],archie:['roar','hold',1.1],will:['roar','hold',.9],louis:['roar','hold',.9],osas:['roar','hold',.7],
+ tatti:['slap','osc',.9,9],ash:['slap','strike',.18,.1,.25,.25],clinton:['slap','strike',.15,.08,.2,.25],dom:['sprint','hold',6]};
+const BASE={shout:['roar','hold',.7],burst:['slap','osc',.6,6],flour:['throw','strike',.15,.12,.2,.25],comp:['roar','hold',.8]};
+const NONE={hamish:1,fatdom:1};
+const LIVE=[];
+function shape(d,t){const k=d[1];
+ if(k==='strike'){const w=d[2],r=d[3],h=d[4],rl=d[5];if(t<w)return [-(t/w),t/w];if(t<w+r)return [-1+2*(t-w)/r,1];if(t<w+r+h)return [1,1];const q=1-(t-w-r-h)/rl;return q>0?[q,q]:null}
+ if(k==='hold'){const dur=d[2];if(t<.12)return [t/.12,t/.12];if(t<.12+dur)return [1,1];const q=1-(t-.12-dur)/.22;return q>0?[q,q]:null}
+ if(k==='cos'){const p=d[2],n=d[3],end=p*(n-1)+p*.45;if(t<.08)return [1,t/.08];if(t<end)return [Math.cos(6.2832*t/p),1];const q=1-(t-end)/.22;return q>0?[q,q]:null}
+ if(k==='osc'){const dur=d[2],f=d[3];const a=t<.08?t/.08:t<dur?1:1-(t-dur)/.2;return a>0?[Math.sin(6.2832*f*t),a]:null}
+ return null}
+function play(e){try{const id=e.s&&e.s.id;if(!id||NONE[id]||!e.m)return;let d=ANI[id];if(!d){const sp=KB.SP[e.s.sp],b=(sp&&sp.base)||e.s.sp;d=BASE[b]}if(!d)return;
+ for(let i=LIVE.length-1;i>=0;i--)if(LIVE[i].e===e)LIVE.splice(i,1);LIVE.push({e,d,t:0})}catch(_){}}
+KB.on('frame',dt=>{for(let i=LIVE.length-1;i>=0;i--){const b=LIVE[i];b.t+=dt||0;const u=b.e.m&&b.e.m.userData,v=(u&&!(b.e.down>0)&&b.t<8)?shape(b.d,b.t):null;
+ if(!v){if(u)u.pz=null;LIVE.splice(i,1);continue}const z=u.pz||(u.pz={});z.n=b.d[0];z.k=v[0];z.a=v[1];z.j=b.d[0]==='gun'&&b.d[3]?1:0}});
+KB.on('start',()=>{LIVE.length=0});
+KB.wrap('special',o=>function(e){const c0=e?(e.cdS||0):0;const r=o.apply(this,arguments);try{if(e&&e.s&&!e.puppet&&e.cdS>c0+.5)play(e)}catch(_){}return r});
+window.fixesPose={play,get live(){return LIVE.length},ANI};
+}catch(e){try{console.warn('fixes special poses',e)}catch(_){}}})();
 
 /* ---------- safety net: if the game drew its menu before these add-ons had loaded, draw it again ---------- */
 (function(){'use strict';try{
