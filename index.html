@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="16 Dec 13:44"</script>
+<script>window.KK_BUILD="16 Dec 14:07"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -2464,7 +2464,7 @@ def('justin','comp','Dessert trolley','Sends the trolley rolling through the cro
 def('fatdom','spin','Double pan spin','Two full turns of the pan','Two pans. No waiting.',8,(e,m)=>{
  e.spin=1.05;e.hitSet=new Set();say('Double pan spin!',e.x,e.z,'#e0ae2e',2.9,true);later(.52,()=>{if(e.spin>0)e.hitSet=new Set()})});
 function cutIn(e,d){try{const el=$('game_cut');if(!el)return;const th=KB.THUMB&&KB.THUMB[e.s.id];
- el.innerHTML=(th?'<img alt="" src="'+th+'">':'')+'<div><small>'+KB.esc(KB.nm(e.s))+' · '+KB.esc(e.s.role)+'</small><b>'+KB.esc(d.name)+'</b><i>“'+KB.esc(d.line)+'”</i></div>';
+ el.innerHTML=(th?'<img alt="" src="'+th+'">':'')+'<div><small>'+KB.esc(KB.nm(e.s))+' · '+KB.esc(e.s.role)+'</small><b>'+KB.esc(d.name)+'</b><i style="text-transform:uppercase">“'+KB.esc(d.line)+'”</i></div>';
  el.hidden=false;void el.offsetWidth;el.classList.add('game_in');S.cutT=1.9}catch(_){}}
 
 /* ============ hazards ============ */
@@ -4267,6 +4267,7 @@ KB.wrap('sync',orig=>function(){const r=orig.apply(this,arguments);
 (function(){'use strict';try{
 const KB=window.KB;if(!KB)return;
 KB.SHOTV.sausage=()=>{const g=new KB.THREE.Group();for(let i=-2;i<=2;i++){const e=KB.mk(KB.sph(.085),'#8a4a2c',i*.075,-Math.abs(i)*.018,0,g);e.scale.set(1.15,1,1)}return g};
+KB.SHOTV.sheet=()=>{const g=new KB.THREE.Group();const p=KB.mk(KB.box(.3,.012,.42),'#f6f3ea',0,0,0,g);KB.mk(KB.box(.22,.014,.03),'#c1121f',0,.002,.15,g);for(const z of[.06,0,-.06,-.12])KB.mk(KB.box(.22,.014,.012),'#8c8779',0,.002,z,g);return g};
 KB.SHOTV.omelette=()=>{const g=new KB.THREE.Group();const o=KB.mk(KB.sph(.2),'#f2c230',0,0,0,g);o.scale.set(1.15,.16,.8);const f=KB.mk(KB.sph(.2),'#f7d75a',0,.03,.05,g);f.scale.set(1.1,.14,.5);for(const p of[[-.08,.07,-.02,'#3d8a3a'],[.06,.07,.06,'#3d8a3a'],[.1,.06,-.06,'#c1121f'],[-.03,.07,.09,'#c1121f']]){KB.mk(KB.sph(.022),p[3],p[0],p[1],p[2],g)}return g};
 KB.SHOTV.egg=()=>{const g=new KB.THREE.Group();const e=KB.mk(KB.sph(.12),'#f6efe2',0,0,0,g);e.scale.set(1.25,.9,.9);return g};
 const add=[
@@ -4275,6 +4276,7 @@ const add=[
  {id:'bkatie',name:'Katy',role:'Breakfast chef',rv:{hair:'bun'},f:{jaw:-.08,nose:-.2,chin:-.4,cheek:.6},look:{skin:'#dcb09a',hc:'#6b4a32',top:'whites',apron:'#51513c',h:.74,w:.9,fem:1,eye:'#5a3d28'},sp:'flour',hp:95,spd:6.1,shot:'sausage',dmg:17},
  {id:'adam',name:'Adam',role:'Sous chef',rv:{glasses:'tort'},f:{headW:.04,jaw:.1,cheek:.55,fat:.5,nose:.15},look:{skin:'#c9997c',hc:'#3b3531',beard:'full',bc:'#3f3935',top:'black',apron:'#51513c',w:1.08,eye:'#4a3526'},sp:'shout',hp:130,spd:5,shot:'roll',dmg:21},
  {id:'russ',name:'Russ',role:'Breakfast supervisor',rv:{glasses:'aviator',patch:1},f:{headW:.03,jaw:.06,cheek:.5,fat:.45,nose:.1},look:{skin:'#e2b196',hc:'#b5551f',beard:'full',bc:'#c0652a',top:'jumper',tc:'#1b2440',legs:'#181d2e',w:1.08,h:.95,eye:'#5a4a3a'},sp:'comp',hp:120,spd:5,shot:'omelette',dmg:19},
+ {id:'matt',name:'Matt',role:'Events manager',rv:{},f:{headW:.02,jaw:.02,cheek:.35,nose:.05,fat:.15},look:{skin:'#e3b3a0',hc:'#f3ecc9',top:'jumper',tc:'#1f2533',legs:'#1c1c22',eye:'#5f7a8a'},sp:'comp',hp:110,spd:5.4,shot:'sheet',dmg:19},
  {id:'claire',name:'Claire',role:'Reception',rv:{hair:'long',hoops:1,makeup:1},f:{jaw:-.05,nose:-.15,chin:-.25,cheek:.5},look:{skin:'#c8895f',hc:'#7a5236',top:'shirt',tc:'#5a1a2c',legs:'#6b5a48',lips:1,h:.9,w:.95,fem:1,eye:'#4f6170'},sp:'comp',hp:105,spd:5.6,shot:'bottle',dmg:21},
  {id:'ivan',name:'Ivan',role:'Breakfast chef',rv:{},f:{headW:.05,jaw:.12,cheek:.7,fat:.8,belly:.7,nose:.15},look:{skin:'#c99878',hc:'#241c18',beard:'full',bc:'#221b17',top:'black',apron:'#1a2036',w:1.3,h:.94,eye:'#3a2a1e'},sp:'shout',hp:150,spd:4.7,shot:'egg',dmg:22}];
 const S=KB.STAFF,at=Math.max(0,S.findIndex(s=>s.id==='fatdom'));
@@ -4379,13 +4381,14 @@ const LINES={
  justin:['Two covers!','Table for none!','Do you have a reservation?','We are fully booked. For you.'],
  ash:['On it!','Heard!','Chef, is this normal?','They did not teach this at college.'],
  ivan:['Nothing personal. Just breakfast.','You come into MY kitchen?','I know a guy. The guy is me.','That table sleeps with the fishes.'],
+ matt:['Look at the function sheet!','Slipper Slim Shady!','Haa, gay!',"It's bumming time!"],
  claire:['Fuck you!','Wrong hole, motherfucker!',"No, you can't have room service!",'Check-out was at eleven. Get out.','Your key card has been declined. So have you.','The spa is fully booked. Forever.','I have had a full face on since six this morning.'],
  russ:['Do you want an omelette?','Leave it with me!','I have got a jumper and I am not afraid to use it.','Right, who wants some?','That is coming out of the budget.'],
  adam:['Yes Chef. No, wait. I am Chef.','Who touched my section?','That is not how I showed you.','Glasses off. This just got serious.'],
  louis:["I'll smash you up bruv!",'Come on then bruv!','You what, bruv?','Out you go, bruv.','You\'re softer than a lamp post.'],
  bkatie:['Sausages are up!','Full English!','Breakfast finished at ten!','Sausage, to the face!','I was just about to finish.','Stupid idiots!!']};
 const live=[];let clock=0;
-function say(s,t){const L=LINES[s.s.id]||['Yes Chef!'];let el=s.fixBub;if(!el){el=s.fixBub=document.createElement('div');el.className='bub';el.style.background='#e0ae2e';el.style.fontSize='14px';KB.ov.appendChild(el);live.push(el)}
+function say(s,t){const L=LINES[s.s.id]||['Yes Chef!'];let el=s.fixBub;if(!el){el=s.fixBub=document.createElement('div');el.className='bub';el.style.background='#e0ae2e';el.style.fontSize='14px';el.style.textTransform='uppercase';KB.ov.appendChild(el);live.push(el)}
  el.textContent=t||L[Math.floor(Math.random()*L.length)];if(s.s.id==='tatti'){el.style.fontStyle='italic';try{const C=KB.G.ctrl;if(window.fixesSqueak&&Math.hypot(s.x-C.x,s.z-C.z)<14)fixesSqueak(el.textContent.length>6?3:2)}catch(e){}}s.fixSay=2.3;s.fixNext=clock+6+Math.random()*7}
 KB.on('start',()=>{for(const e of live)e.remove();live.length=0;clock=0});
 KB.wrap('killFoe',o=>function(f){const r=o.apply(this,arguments);try{const G=KB.G,C=G&&G.ctrl;if(C&&!C.down&&(C.fixNext||0)<clock&&Math.random()<.5&&Math.hypot(C.x-f.x,C.z-f.z)<9)say(C)}catch(e){}return r});
@@ -5279,6 +5282,13 @@ set('tatiana','Shoulder pad slam','Charges straight through the crowd, shoulder 
  KB.txt('SHOULDER PAD SLAM!',e.x,e.z,'#e0ae2e',2.9,true);const dx=e.fx,dz=e.fz;e.inv=Math.max(e.inv||0,.7);e.kx+=dx*24;e.kz+=dz*24;KB.G.shake=.3;const hit=new Set();
  for(let i=0;i<7;i++)later(i*.06,()=>{around(e,2.1,(f,ax,az)=>{if(hit.has(f))return;hit.add(f);const k=f.boss?.4:1;f.kx+=(dx*13+ax*5)*k;f.kz+=(dz*13+az*5)*k;f.stun=Math.max(f.stun||0,f.boss?.4:1.2);KB.hurt(f,58*(m||1),e);KB.burst(f.x,1.2,f.z,'#ffffff',5,3)})});
  later(.45,()=>{KB.ring(e.x,e.z,3,'#f3efe4',0,'none',14)})});
+set('matt','Rainbow rain','Arms wide, and the sky opens: a downpour of rainbow bolts and glitter across the whole room that batters and dazzles every customer near him','RAINBOW RAIN!',10,(e,m)=>{
+ const RB=['#ff3b3b','#ff9a1f','#ffe14a','#3fd06a','#3aa0ff','#9a5cff'];KB.txt('RAINBOW RAIN!',e.x,e.z,'#ff7bd0',3.3,true);try{KB.sfx('sp')}catch(_){}KB.G.shake=.25;
+ RB.forEach((c,i)=>later(i*.06,()=>KB.ring(e.x,e.z,2.4+i*1.05,c,0,'none',12)));
+ for(let i=0;i<18;i++)later(.2+i*.09,()=>{if(KB.G&&KB.G.over)return;const G=KB.G,c=RB[i%6],live=G.foes.filter(f=>!f.dead&&Math.hypot(f.x-e.x,f.z-e.z)<8.5);
+  let x,z;if(live.length&&i%3!==2){const f=live[Math.floor(Math.random()*live.length)];x=f.x;z=f.z}else{const a=Math.random()*6.283,d=1.5+Math.random()*6;x=e.x+Math.cos(a)*d;z=e.z+Math.sin(a)*d}
+  for(const y of[3.6,2.6,1.6])KB.burst(x,y,z,c,2,.6,1.5);KB.burst(x,.4,z,c,7,4.5,1.1);KB.burst(x,.6,z,'#ffffff',3,3,.6);KB.ring(x,z,1.9,c,0,'none',11);try{if(i%3===0)KB.sfx('hit')}catch(_){}
+  around({x,z},1.9,(f,ax,az)=>{const k=f.boss?.4:1;f.kx+=ax*5*k;f.kz+=az*5*k;f.stun=Math.max(f.stun||0,f.boss?.2:.8);KB.hurt(f,30*(m||1),e,true)})})});
 set('archie','Hello you guys!','A bellow from the cellar that stops the whole room dead','HELLO YOU GUYS!',9,(e,m)=>{
  KB.txt('HELLO YOU GUYS!',e.x,e.z,'#e0ae2e',3.2,true);KB.G.shake=.35;for(const r of[4,7,10])KB.ring(e.x,e.z,r,'#e0ae2e',0,'none',18);
  around(e,10,(f,dx,dz)=>{f.stun=Math.max(f.stun||0,f.boss?1:3);const k=f.boss?.3:1;f.kx+=dx*4*k;f.kz+=dz*4*k;KB.hurt(f,14*(m||1),e)});
@@ -5789,7 +5799,7 @@ const KB=window.KB;if(!KB)return;
 /* [pose, shape, ...timings]. strike: wind-up, swing, hold, recover. hold: seconds. cos: seconds per blow, blows. osc: seconds, swings per second */
 const ANI={sylvester:['butt','strike',.12,.18,.32,.26],claire:['slam','cos',.32,3],pat:['slam','strike',.25,.12,.3,.3],farid:['throw','strike',.15,.12,.2,.25],russ:['throw','cos',.26,3],
  bkatie:['push','strike',.15,.12,.5,.3],justin:['push','strike',.15,.12,.5,.3],alex:['push','strike',.12,.1,.55,.3],tatiana:['shoulder','hold',.7],
- katie:['gun','hold',1],joe:['sprint','hold',1.2],ivan:['gun','hold',1.25,1],archie:['roar','hold',1.1],will:['roar','hold',.9],louis:['roar','hold',.9],osas:['roar','hold',.7],
+ katie:['gun','hold',1],joe:['sprint','hold',1.2],ivan:['gun','hold',1.25,1],archie:['roar','hold',1.1],matt:['roar','hold',1.8],will:['roar','hold',.9],louis:['roar','hold',.9],osas:['roar','hold',.7],
  tatti:['slap','osc',.9,9],ash:['slap','strike',.18,.1,.25,.25],clinton:['slap','strike',.15,.08,.2,.25],dom:['sprint','hold',6]};
 const BASE={shout:['roar','hold',.7],burst:['slap','osc',.6,6],flour:['throw','strike',.15,.12,.2,.25],comp:['roar','hold',.8]};
 const NONE={hamish:1,fatdom:1};
