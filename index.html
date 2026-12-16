@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="15 Dec 23:03"</script>
+<script>window.KK_BUILD="16 Dec 07:48"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -1165,7 +1165,7 @@ function title(){
 function picker(){
  const tip=MODE==='siege'?'Pick who you start as. The next three in line hold the other doors.':MODE==='brawl'?'Pick your fighter. Three teammates come with you.':'Pick your fighter. You go in alone.';
  showMenu(`<div class="mt" style="font-size:clamp(30px,5vw,48px)">Who's on tonight?</div><p class="ms">${tip} Tap ✎ to change anyone's name.</p>
- <div class="roster">${STAFF.map(s=>`<div class="ch${s.id===PICK?' sel':''}" data-p="${s.id}" role="button" tabindex="0"><img src="${THUMB[s.id]}" alt=""><button class="ed" data-ed="${s.id}" aria-label="Rename">✎</button><b>${esc(nm(s))}</b><small>${esc(s.role)}</small><div class="sp">${SP[s.sp][0]}</div></div>`).join('')}</div>
+ <div class="roster">${STAFF.slice().sort((a,b)=>String(nm(a)).localeCompare(String(nm(b)),undefined,{sensitivity:"base"})).map(s=>`<div class="ch${s.id===PICK?' sel':''}" data-p="${s.id}" role="button" tabindex="0"><img src="${THUMB[s.id]}" alt=""><button class="ed" data-ed="${s.id}" aria-label="Rename">✎</button><b>${esc(nm(s))}</b><small>${esc(s.role)}</small><div class="sp">${SP[s.sp][0]}</div></div>`).join('')}</div>
  <div class="row"><button class="btn" id="goB">Doors open</button><button class="btn alt" id="backB">Back</button></div>`);
 }
 function results(win,stats){
