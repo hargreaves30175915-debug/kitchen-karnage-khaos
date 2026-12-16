@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="16 Dec 10:38"</script>
+<script>window.KK_BUILD="16 Dec 13:44"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -158,7 +158,7 @@ if(!window.THREE){$('loadMsg').textContent='The 3D engine could not load. Check 
 const SP={shout:['Service!','Stuns every customer near you'],spin:['Pan spin','Hits everyone around you'],burst:['Rapid fire','Throws in every direction'],flour:['Flour bomb','Slows and hurts a crowd'],comp:['Comp it','Calms customers, heals the team']};
 const STAFF=[
  {id:'dom',name:'Dom',role:'Head chef',rv:{self:1},look:{skin:'#c49c8c',hc:'#5e4030',beard:'short',bc:'#6a4a34',top:'whites',apron:'#51513c'},sp:'shout',hp:120,spd:5.3,shot:'roll',dmg:20},
- {id:'joe',name:'Joe',role:'Junior sous',rv:{},f:{headW:.03,jaw:.06,cheek:.6,fat:.3,nose:.1},look:{skin:'#cfa088',hc:'#2c211b',beard:'short',bc:'#2c211b',top:'whites',apron:'#51513c',eye:'#5a3d28'},sp:'spin'},
+ {id:'joe',name:'Joe',role:'Junior sous',rv:{spliff:1},f:{headW:.03,jaw:.06,cheek:.6,fat:.3,nose:.1},look:{skin:'#cfa088',hc:'#2c211b',beard:'short',bc:'#2c211b',top:'whites',apron:'#51513c',eye:'#5a3d28'},sp:'spin'},
  {id:'sylvester',name:'Sylvester',role:'Sous chef',rv:{},prop:{head:1.2},f:{headW:.24,len:.006,jaw:-.03,nose:.2,chin:.5,forehead:1.6},look:{skin:'#d3a48e',hc:'#7a5c40',beard:'stubble',bc:'#7a5c40',top:'whites',apron:'#51513c',eye:'#5a7088'},sp:'burst'},
  {id:'clinton',name:'Clinton',role:'Senior CDP',rv:{},f:{headW:.06,jaw:.13,fat:1.1,cheek:.9,belly:1.1},look:{skin:'#c99a80',hc:'#241c18',beard:'full',bc:'#241c18',top:'whites',apron:'#51513c',w:1.16,h:1.06,eye:'#5a3d28'},sp:'spin',hp:150,spd:4.6,shot:'pan',dmg:23,big:1},
  {id:'will',name:'Will',role:'Demi CDP',rv:{hat:'durag'},prop:{head:.72,legs:.6},f:{jaw:.08,nose:.25,cheek:.2,muscle:2.3},look:{skin:'#9a6a48',hc:'#17120f',beard:'full',bc:'#17120f',top:'long',apron:'#51513c',w:1.24,eye:'#3a2618'},sp:'burst',shot:'skewer',dmg:22},
@@ -549,6 +549,7 @@ function headDetails(hs,L,real){
  if(L.beard==='stubble')beard(1.012,mixCol(L.bc,L.skin,.35));
  if(L.beard==='tache'){beard(1.02,L.bc,real?2.4:2.2,.55,1.2);mk(box(.014,.012,.058),L.bc,.11,tY,0,hs,false)}
  if(L.beard==='full'||L.beard==='short')mk(box(.014,.012,.058),L.bc,.112,tY,0,hs,false);
+ if(L.spliff){const sg=new THREE.Group();hs.add(sg);sg.position.set(L.spX||.118,L.spY||-.112,.016);sg.rotation.set(0,-.42,-.2);sg.scale.setScalar(1.35);const J=new THREE.Group();J.rotation.z=-Math.PI/2;sg.add(J);mk(cyl(.0085,.0045,.085,10),'#efe6d2',0,.0425,0,J,false);const em=mk(cyl(.0082,.0085,.007,10),'#ff5a1a',0,.088,0,J,false);em.material=new THREE.MeshBasicMaterial({color:'#ff6a22'});mk(cyl(.0086,.0086,.004,10),'#5b5753',0,.0925,0,J,false)}
  if(L.glasses){const gh=new THREE.Group();hs.add(gh);if(real){gh.scale.set(1.25,1.25,1);gh.position.set(-.012,-.056,0)}const gc=L.glasses==='aviator'?'#d6b04a':'#5a3a22';for(const s of[-1,1]){const r=mk(tor(.02,.0035),gc,.118,.022,s*.04,gh,false);r.rotation.y=Math.PI/2;mk(box(.1,.004,.004),gc,.065,.026,s*.062,gh,false)}mk(box(.004,.004,.022),gc,.12,.03,0,gh,false)}
  if(L.buds&&!real)for(const s of[-1,1])mk(sph(.013),'#fff',.01,-.005,s*.112,hs,false);
  if(L.hoops)for(const s of[-1,1])mk(tor(.013,.0022),'#d6b04a',0,-.045,s*.11,hs,false);
@@ -1011,7 +1012,7 @@ for(let d of [-1,1]){
 }}
 const hsBase=modelFrame(B.Head,A.headC);const hr=new THREE.Group();hr.rotation.y=-Math.PI/2;hr.scale.setScalar(.87*(1+(F.headW||0)*.6));hsBase.add(hr);
  const hs=new THREE.Group();hs.scale.set(1,.9,.86);hr.add(hs);
- headDetails(hs,{skin:L.skin,hc:L.hc,bc:L.bc,hair:R.hair||(!OWN&&({joe:null,sylvester:null,clinton:null})[spec.id])||null,hat:R.hat,glasses:R.glasses,hoops:R.hoops},true);
+ headDetails(hs,{skin:L.skin,hc:L.hc,bc:L.bc,hair:R.hair||(!OWN&&({joe:null,sylvester:null,clinton:null})[spec.id])||null,hat:R.hat,glasses:R.glasses,hoops:R.hoops,spliff:R.spliff,spX:R.spX,spY:R.spY},true);
 if(!OWN&&['joe','sylvester','clinton'].includes(spec.id)){
  const style=spec.id==='joe'?1:spec.id==='sylvester'?-1:0;
  const strands=new THREE.Group();hs.add(strands);
@@ -5325,6 +5326,13 @@ set('ivan','Mafia massacre','Opens up on the whole dining room: a long sweeping 
   const was=S&&S.spCtx;if(S)S.spCtx=1;try{KB.fire(e,dx,dz,'tomato',26*(m||1),'staff',26)}catch(_){}finally{if(S)S.spCtx=was}
   KB.burst(e.x+dx*.7,1.25,e.z+dz*.7,'#ffd23a',3,3,.4);if(i%4===0){KB.G.shake=Math.max(KB.G.shake,.12);try{KB.sfx('pan')}catch(_){}}});
  later(N*.055+.05,()=>{e.fx=Math.cos(a0);e.fz=Math.sin(a0);e.yaw=a0})});
+let joeT=0;KB.on('tick',dt=>{try{joeT+=dt||0;if(joeT<.8)return;joeT=0;const G=KB.G;if(!G)return;for(const e of G.staff)if(e.s&&e.s.id==='joe'&&!(e.down>0))KB.burst(e.x+(e.fx||1)*.32,1.62,e.z+(e.fz||0)*.32,'#cfd2cc',1,.35,.7)}catch(_){}});
+set('joe','Smoked','Takes a long drag and blows a cloud of hot green smoke out of his mouth. Everyone in front of him is burned, slowed and left coughing','Smoked, my G!',9,(e,m)=>{
+ KB.txt('SMOKED!',e.x,e.z,'#7be36a',3.1,true);try{KB.sfx('sp')}catch(_){}KB.G.shake=.2;
+ for(let i=0;i<11;i++)later(.15+i*.1,()=>{if(e.down||(KB.G&&KB.G.over))return;const dx=e.fx||1,dz=e.fz||0,reach=2.2+i*.5;
+  for(const d of[.9,2,3.2,4.6,6]){if(d>reach)break;const j=(Math.random()-.5)*d*.7;KB.burst(e.x+dx*d-dz*j,1.45-d*.05,e.z+dz*d+dx*j,Math.random()<.3?'#d8ffb0':'#5fd04a',2,1.1,1.6+d*.5)}
+  around(e,Math.min(6.6,reach+.6),(f,ax,az)=>{if(ax*dx+az*dz<.5)return;f.slow=Math.max(f.slow||0,2.5);if(!f.boss)f.stun=Math.max(f.stun||0,.35);KB.hurt(f,13*(m||1),e,true);
+   if(!f.crowd&&Math.random()<.07)try{KB.txt('*cough*',f.x,f.z,'#b9f5a0',2.3)}catch(_){}})})});
 set('sylvester','Slab attack','Head down, full charge, and the biggest forehead in the kitchen does the rest. A super powerful headbutt: huge damage to whoever is in front, and everyone nearby is sent flying','SLAB ATTACK!',10,(e,m)=>{
  KB.txt('SLAB ATTACK!',e.x,e.z,'#e0ae2e',3.2,true);try{KB.sfx('sp')}catch(_){}e.inv=Math.max(e.inv||0,1);
  const fx=e.fx||1,fz=e.fz||0;for(let i=0;i<6;i++)later(.12+i*.03,()=>{if(e.down)return;e.x+=fx*.55;e.z+=fz*.55;try{KB.collide(e)}catch(_){}KB.burst(e.x,.3,e.z,'#e8dcc4',2,2,.9)});
@@ -5781,7 +5789,7 @@ const KB=window.KB;if(!KB)return;
 /* [pose, shape, ...timings]. strike: wind-up, swing, hold, recover. hold: seconds. cos: seconds per blow, blows. osc: seconds, swings per second */
 const ANI={sylvester:['butt','strike',.12,.18,.32,.26],claire:['slam','cos',.32,3],pat:['slam','strike',.25,.12,.3,.3],farid:['throw','strike',.15,.12,.2,.25],russ:['throw','cos',.26,3],
  bkatie:['push','strike',.15,.12,.5,.3],justin:['push','strike',.15,.12,.5,.3],alex:['push','strike',.12,.1,.55,.3],tatiana:['shoulder','hold',.7],
- katie:['gun','hold',1],joe:['gun','hold',.9],ivan:['gun','hold',1.25,1],archie:['roar','hold',1.1],will:['roar','hold',.9],louis:['roar','hold',.9],osas:['roar','hold',.7],
+ katie:['gun','hold',1],joe:['sprint','hold',1.2],ivan:['gun','hold',1.25,1],archie:['roar','hold',1.1],will:['roar','hold',.9],louis:['roar','hold',.9],osas:['roar','hold',.7],
  tatti:['slap','osc',.9,9],ash:['slap','strike',.18,.1,.25,.25],clinton:['slap','strike',.15,.08,.2,.25],dom:['sprint','hold',6]};
 const BASE={shout:['roar','hold',.7],burst:['slap','osc',.6,6],flour:['throw','strike',.15,.12,.2,.25],comp:['roar','hold',.8]};
 const NONE={hamish:1,fatdom:1};
