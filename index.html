@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="16 Dec 17:42"</script>
+<script>window.KK_BUILD="16 Dec 21:02"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -3977,6 +3977,7 @@ const PERSON={
  alex:{eyeD:-.5,browT:.5,browH:-.1,lipF:-.1,noseW:.05,cheekH:.4,ue:.1},
  archie:{eyeS:.1,eyeD:.3,browT:-.2,browH:.5,ear:.3,lipF:.1,noseW:-.2,cheekH:-.1},
  justin:{eyeS:.1,eyeD:-.2,browT:-.5,browH:.7,ear:-.2,lipF:.3,noseW:-.3,cheekH:.7},
+ heaven:{eyeS:.15,eyeD:.1,browT:-.55,browH:.7,ear:-.25,lipF:.5,noseW:-.32,cheekH:.85},
  molly:{eyeS:.15,eyeD:.05,browT:-.55,browH:.75,ear:-.25,lipF:.4,noseW:-.3,cheekH:.75},
  claire:{eyeS:.12,eyeD:.1,browT:-.45,browH:.6,ear:-.2,lipF:.45,noseW:-.25,cheekH:.6}
 };
@@ -4281,6 +4282,7 @@ const add=[
  {id:'bkatie',name:'Katy',role:'Breakfast chef',rv:{hair:'bun'},f:{jaw:-.08,nose:-.2,chin:-.4,cheek:.6},look:{skin:'#dcb09a',hc:'#6b4a32',top:'whites',apron:'#51513c',h:.74,w:.9,fem:1,eye:'#5a3d28'},sp:'flour',hp:95,spd:6.1,shot:'sausage',dmg:17},
  {id:'adam',name:'Adam',role:'Sous chef',rv:{glasses:'tort'},f:{headW:.04,jaw:.1,cheek:.55,fat:.5,nose:.15},look:{skin:'#c9997c',hc:'#3b3531',beard:'full',bc:'#3f3935',top:'black',apron:'#51513c',w:1.08,eye:'#4a3526'},sp:'shout',hp:130,spd:5,shot:'roll',dmg:21},
  {id:'russ',name:'Russ',role:'Breakfast supervisor',rv:{glasses:'aviator',patch:1},f:{headW:.03,jaw:.06,cheek:.5,fat:.45,nose:.1},look:{skin:'#e2b196',hc:'#b5551f',beard:'full',bc:'#c0652a',top:'jumper',tc:'#1b2440',legs:'#181d2e',w:1.08,h:.95,eye:'#5a4a3a'},sp:'comp',hp:120,spd:5,shot:'omelette',dmg:19},
+ {id:'heaven',name:'Heaven-leigh',role:'Sommelier',rv:{hair:'bun'},f:{jaw:-.06,nose:-.22,chin:-.3,cheek:.65,fat:.1},look:{skin:'#e2ad94',hc:'#c99a63',top:'shirt',tc:'#f4f3ee',legs:'#15151a',lips:1,h:.95,w:.95,fem:1,eye:'#5b6a4a'},sp:'comp',hp:100,spd:5.6,shot:'bottle',dmg:22},
  {id:'molly',name:'Molly',role:'FOH supervisor',rv:{hair:'bun'},f:{jaw:-.08,nose:-.18,chin:-.28,cheek:.45,fat:.05},look:{skin:'#e0b49c',hc:'#3a2519',top:'shirt',tc:'#f4f3ee',legs:'#15151a',lips:1,h:.97,w:.94,fem:1,eye:'#4a3426'},sp:'comp',hp:105,spd:5.7,shot:'bottle',dmg:21},
  {id:'matt',name:'Matt',role:'Events manager',rv:{},f:{headW:.02,jaw:.02,cheek:.35,nose:.05,fat:.15},look:{skin:'#e3b3a0',hc:'#f3ecc9',top:'jumper',tc:'#1f2533',legs:'#1c1c22',eye:'#5f7a8a'},sp:'comp',hp:110,spd:5.4,shot:'sheet',dmg:19},
  {id:'claire',name:'Claire',role:'Reception',rv:{hair:'long',hoops:1,makeup:1},f:{jaw:-.05,nose:-.15,chin:-.25,cheek:.5},look:{skin:'#c8895f',hc:'#7a5236',top:'shirt',tc:'#5a1a2c',legs:'#6b5a48',lips:1,h:.9,w:.95,fem:1,eye:'#4f6170'},sp:'comp',hp:105,spd:5.6,shot:'bottle',dmg:21},
@@ -4387,6 +4389,7 @@ const LINES={
  justin:['Two covers!','Table for none!','Do you have a reservation?','We are fully booked. For you.'],
  ash:['On it!','Heard!','Chef, is this normal?','They did not teach this at college.'],
  ivan:['Nothing personal. Just breakfast.','You come into MY kitchen?','I know a guy. The guy is me.','That table sleeps with the fishes.'],
+ heaven:['Got any gossip?','Fuckin hell!','Fuck this shit!','Corked. Like your face.','This pairs well with violence.','Notes of blackcurrant and regret.','Decant THIS!','Is it by the glass? Then no.'],
  molly:['Where is the carrots!',"I'm not coming in today.",'Table six wants you. Not in a good way.','Who sat them in my section?',"I'm on my break. Fight yourself.",'Did anyone take my pen?'],
  matt:['Look at the function sheet!','Slipper Slim Shady!','Haa, gay!',"It's bumming time!"],
  claire:['Fuck you!','Wrong hole, motherfucker!',"No, you can't have room service!",'Check-out was at eleven. Get out.','Your key card has been declined. So have you.','The spa is fully booked. Forever.','I have had a full face on since six this morning.'],
@@ -5289,6 +5292,18 @@ set('tatiana','Shoulder pad slam','Charges straight through the crowd, shoulder 
  KB.txt('SHOULDER PAD SLAM!',e.x,e.z,'#e0ae2e',2.9,true);const dx=e.fx,dz=e.fz;e.inv=Math.max(e.inv||0,.7);e.kx+=dx*24;e.kz+=dz*24;KB.G.shake=.3;const hit=new Set();
  for(let i=0;i<7;i++)later(i*.06,()=>{around(e,2.1,(f,ax,az)=>{if(hit.has(f))return;hit.add(f);const k=f.boss?.4:1;f.kx+=(dx*13+ax*5)*k;f.kz+=(dz*13+az*5)*k;f.stun=Math.max(f.stun||0,f.boss?.4:1.2);KB.hurt(f,58*(m||1),e);KB.burst(f.x,1.2,f.z,'#ffffff',5,3)})});
  later(.45,()=>{KB.ring(e.x,e.z,3,'#f3efe4',0,'none',14)})});
+set('heaven','Taste the rainbow','The Wine Boss pops six corks at once and sprays a rainbow wine flight across the room: red, rosé, white, orange, sparkling and port, each one aimed at a customer. Finished with a champagne pop that knocks the whole crowd flat','TASTE THE RAINBOW!',10,(e,m)=>{
+ const W=[['#8a0f22','RED'],['#f29bb0','ROSÉ'],['#f3e6a4','WHITE'],['#f0a040','ORANGE'],['#ffe68a','FIZZ'],['#5a1f5a','PORT']];
+ KB.txt('TASTE THE RAINBOW!',e.x,e.z,'#f29bb0',3.2,true);try{KB.sfx('sp')}catch(_){}
+ W.forEach(([c,nm],i)=>later(.1+i*.14,()=>{if(e.down||(KB.G&&KB.G.over))return;const G=KB.G;try{KB.sfx('hit')}catch(_){}KB.burst(e.x,1.9,e.z,c,3,2,.9);
+  const live=G.foes.filter(f=>!f.dead&&Math.hypot(f.x-e.x,f.z-e.z)<9).sort(()=>Math.random()-.5);const tg=live[0];const a=i*1.047,tx=tg?tg.x:e.x+Math.cos(a)*4,tz=tg?tg.z:e.z+Math.sin(a)*4;
+  e.fx=(tx-e.x)/(Math.hypot(tx-e.x,tz-e.z)||1);e.fz=(tz-e.z)/(Math.hypot(tx-e.x,tz-e.z)||1);
+  for(let k=1;k<=6;k++){const q=k/6;KB.burst(e.x+(tx-e.x)*q,1.4+Math.sin(q*3.14)*1.4,e.z+(tz-e.z)*q,c,2,.8,1.1)}
+  KB.burst(tx,.5,tz,c,10,4,1.2);KB.ring(tx,tz,2.1,c,0,'none',12);if(tg&&!tg.crowd&&Math.random()<.5)try{KB.txt(nm+'!',tx,tz,c,2.6)}catch(_){}
+  around({x:tx,z:tz},2.1,(f,ax,az)=>{f.kx+=ax*4;f.kz+=az*4;f.slow=Math.max(f.slow||0,2.5);if(!f.boss)f.stun=Math.max(f.stun||0,.7);KB.hurt(f,32*(m||1),e,true)})}));
+ later(1.1,()=>{if(e.down)return;KB.G.shake=.45;try{KB.sfx('smash')}catch(_){}KB.burst(e.x,2.4,e.z,'#ffe68a',18,7,1.1);KB.burst(e.x,2,e.z,'#ffffff',8,5,.7);
+  W.forEach(([c],i)=>KB.ring(e.x,e.z,1.8+i*.65,c,0,'none',12));
+  around(e,5.6,(f,ax,az)=>{const k=f.boss?.35:1;f.kx+=ax*10*k;f.kz+=az*10*k;f.stun=Math.max(f.stun||0,f.boss?.4:1.1);KB.hurt(f,30*(m||1),e)})})});
 set('molly','Mint Garden Fight','Earrings out, heels off, and it all kicks off like closing time at Mint Garden. A flurry of punches, slaps and handbag swings that spins round the whole room','MINT GARDEN FIGHT!',9,(e,m)=>{
  KB.txt('MINT GARDEN FIGHT!',e.x,e.z,'#4ff0c2',3.2,true);try{KB.sfx('sp')}catch(_){}e.inv=Math.max(e.inv||0,1.8);const LC=['#4ff0c2','#ff3bd0','#3aa0ff','#fff14a'];
  for(let i=0;i<14;i++)later(i*.12,()=>{if(e.down||(KB.G&&KB.G.over))return;const a=i*1.15,c=LC[i%4],x=e.x+Math.cos(a)*1.3,z=e.z+Math.sin(a)*1.3;e.fx=Math.cos(a);e.fz=Math.sin(a);
@@ -5813,7 +5828,7 @@ const KB=window.KB;if(!KB)return;
 /* [pose, shape, ...timings]. strike: wind-up, swing, hold, recover. hold: seconds. cos: seconds per blow, blows. osc: seconds, swings per second */
 const ANI={sylvester:['butt','strike',.12,.18,.32,.26],claire:['slam','cos',.32,3],pat:['slam','strike',.25,.12,.3,.3],farid:['throw','strike',.15,.12,.2,.25],russ:['throw','cos',.26,3],
  bkatie:['push','strike',.15,.12,.5,.3],justin:['push','strike',.15,.12,.5,.3],alex:['push','strike',.12,.1,.55,.3],tatiana:['shoulder','hold',.7],
- katie:['gun','hold',1],joe:['sprint','hold',1.2],ivan:['gun','hold',1.25,1],archie:['roar','hold',1.1],matt:['roar','hold',1.8],molly:['slap','osc',1.7,7],will:['roar','hold',.9],louis:['roar','hold',.9],osas:['roar','hold',.7],
+ katie:['gun','hold',1],joe:['sprint','hold',1.2],ivan:['gun','hold',1.25,1],archie:['roar','hold',1.1],matt:['roar','hold',1.8],molly:['slap','osc',1.7,7],heaven:['throw','cos',.14,7],will:['roar','hold',.9],louis:['roar','hold',.9],osas:['roar','hold',.7],
  tatti:['slap','osc',.9,9],ash:['slap','strike',.18,.1,.25,.25],clinton:['slap','strike',.15,.08,.2,.25],dom:['sprint','hold',6]};
 const BASE={shout:['roar','hold',.7],burst:['slap','osc',.6,6],flour:['throw','strike',.15,.12,.2,.25],comp:['roar','hold',.8]};
 const NONE={hamish:1,fatdom:1};
