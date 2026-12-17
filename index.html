@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen Karnage Khaos</title>
-<script>window.KK_BUILD="16 Dec 21:04"</script>
+<script>window.KK_BUILD="17 Dec 12:04"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14271d">
 <link rel="icon" href="icon-192.png">
@@ -829,7 +829,7 @@ function sculptStaff(mesh,id){
  const src=mesh.geometry,k=cuts[id];if(!k||!['AvatarHead','AvatarBody','outfit'].includes(mesh.name))return;
  let cache=tailoredMeshes.get(src);if(!cache)tailoredMeshes.set(src,cache=new Map());
  if(cache.has(id)){mesh.geometry=cache.get(id);return}
- const g=src.clone(),p=g.attributes.position;
+ const g=new THREE.BufferGeometry();for(const k in src.attributes)g.setAttribute(k,k==='position'?src.attributes.position.clone():src.attributes[k]);if(src.index)g.setIndex(src.index);g.morphAttributes=src.morphAttributes;g.morphTargetsRelative=src.morphTargetsRelative;for(const gr of src.groups)g.addGroup(gr.start,gr.count,gr.materialIndex);g.name=src.name;g.userData=src.userData;const p=g.attributes.position;
  const bell=x=>Math.exp(-x*x);
  for(let i=0;i<p.count;i++){
  const x=p.getX(i),a=Math.abs(x),y=p.getY(i),z=p.getZ(i),sign=Math.sign(x);
@@ -5848,6 +5848,15 @@ KB.on('start',()=>{LIVE.length=0});
 KB.wrap('special',o=>function(e){const c0=e?(e.cdS||0):0;const r=o.apply(this,arguments);try{if(e&&e.s&&!e.puppet&&e.cdS>c0+.5)play(e)}catch(_){}return r});
 window.fixesPose={play,get live(){return LIVE.length},ANI};
 }catch(e){try{console.warn('fixes special poses',e)}catch(_){}}})();
+
+/* ---------- if the phone drops the graphics (iPhones do this when memory runs short), say so instead of freezing ---------- */
+(function(){'use strict';try{
+const KB=window.KB;if(!KB||!KB.R)return;const cv=KB.R.domElement;
+cv.addEventListener('webglcontextlost',ev=>{try{ev.preventDefault();if(document.getElementById('kk-lost'))return;const d=document.createElement('div');d.id='kk-lost';
+ d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(14,10,9,.94);color:#fff;font:600 16px/1.4 system-ui,sans-serif;text-align:center;padding:24px';
+ d.innerHTML='<b style="font:400 30px/1 Bangers,Impact,sans-serif;color:#e0ae2e;letter-spacing:.05em">YOUR PHONE NEEDS A BREATHER</b><span>It ran out of graphics memory. Close other apps and tabs, then tap to restart.</span><button type="button" style="font:700 15px system-ui;padding:12px 22px;border-radius:10px;border:0;background:#e0ae2e;color:#14100e">Restart the game</button>';
+ d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}catch(_){}},false);
+}catch(e){try{console.warn('fixes context lost',e)}catch(_){}}})();
 
 /* ---------- safety net: if the game drew its menu before these add-ons had loaded, draw it again ---------- */
 (function(){'use strict';try{
